@@ -46,7 +46,7 @@ jobs:
             for d in branding/android/mipmap-*; do cp $d/*.png android/app/src/main/res/$(basename $d)/; done
             python3 branding/android_bars.py android/app/src/main/res
             BGF=android/app/src/main/res/values/ic_launcher_background.xml
-            if [ -f $BGF ]; then sed -i 's#<color name="ic_launcher_background">[^<]*</color>#<color name="ic_launcher_background">\#1B2130</color>#' $BGF; else printf '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_launcher_background">#1B2130</color></resources>\n' > $BGF; fi
+            if [ -f $BGF ]; then sed -i 's#<color name="ic_launcher_background">[^<]*</color>#<color name="ic_launcher_background">\#C8102E</color>#' $BGF; else printf '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_launcher_background">#C8102E</color></resources>\n' > $BGF; fi
             G=android/app/build.gradle
             sed -i "s/versionCode 1/versionCode ${{ github.run_number }}0/; s/versionName \"1.0\"/versionName \"2.${{ github.run_number }}\"/" $G
           } 2>&1 | tee "$RUNNER_TEMP/step.log"

@@ -1,5 +1,5 @@
 """Pinta as barras do Android (status em cima, navegação embaixo) com as cores do tema Cisza.
-Claro: #F5F1E8 com ícones escuros. Escuro (modo noturno do aparelho): #12161F com ícones claros.
+Claro: #F6F0E4 com ícones escuros. Escuro (modo noturno do aparelho): #1A1715 com ícones claros.
 Roda no GitHub Actions depois de `npx cap add android`."""
 import os, re, sys
 
@@ -24,8 +24,8 @@ def themed(xml, bg, light_icons_dark):
         return body.replace('</style>', items + '    </style>')
     return re.sub(r'<style name="AppTheme\.NoActionBar"[\s\S]*?</style>', add, xml)
 
-light = themed(src, '#F5F1E8', True)
-night = themed(src, '#12161F', False)
+light = themed(src, '#F6F0E4', True)
+night = themed(src, '#1A1715', False)
 if light == src:
     sys.exit('Estilo AppTheme.NoActionBar não encontrado em ' + path)
 
@@ -34,8 +34,8 @@ os.makedirs(os.path.join(res, 'values-night'), exist_ok=True)
 open(os.path.join(res, 'values-night', 'styles.xml'), 'w', encoding='utf-8').write(night)
 
 # Fundo da janela (aparece antes do app carregar), no mesmo tom das barras
-for folder, color in (('drawable', '#F5F1E8'), ('drawable-night', '#12161F')):
+for folder, color in (('drawable', '#F6F0E4'), ('drawable-night', '#1A1715')):
     os.makedirs(os.path.join(res, folder), exist_ok=True)
     open(os.path.join(res, folder, 'polski_bg.xml'), 'w', encoding='utf-8').write(
         f'<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="{color}"/></shape>\n')
-print('barras do sistema pintadas: claro #F5F1E8, escuro #12161F')
+print('barras do sistema pintadas: claro #F6F0E4, escuro #1A1715')
