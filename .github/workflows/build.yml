@@ -42,7 +42,7 @@ jobs:
             npx cap add android
             npx cap sync android
             M=android/app/src/main/AndroidManifest.xml
-            sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>\n    <application#' $M
+            sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>\n    <application#' $M
             for d in branding/android/mipmap-*; do cp $d/*.png android/app/src/main/res/$(basename $d)/; done
             python3 branding/android_bars.py android/app/src/main/res
             BGF=android/app/src/main/res/values/ic_launcher_background.xml

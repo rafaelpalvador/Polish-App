@@ -313,6 +313,20 @@ details.busuu ol { margin: 6px 0 0; padding-left: 20px; }
 .mic.big.rec { box-shadow: 0 0 0 14px var(--accent-soft), 0 0 0 28px color-mix(in srgb, var(--accent-soft) 50%, transparent); }
 .mic.big { border-radius: 50%; }
 .falamic { display: flex; flex-direction: column; align-items: center; }
+.camcard { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 18px; margin-top: 14px; }
+.camcard h3 { margin: 4px 0 10px; font-size: 19px; }
+.camcard ol { padding-left: 20px; line-height: 1.6; }
+.camrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.camrow input[type="password"] { flex: 1 1 220px; min-height: 46px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; }
+.cambtn { flex: 1 1 160px; justify-content: center; min-height: 52px; cursor: pointer; }
+.camimg { display: block; width: 100%; max-height: 320px; object-fit: contain; border-radius: 16px; margin-top: 12px; background: var(--bg); }
+.camstatus { margin: 12px 0 0; font-weight: 600; } .camstatus.bad { color: var(--bad); }
+.camlist { list-style: none; padding: 0; margin: 0 0 14px; }
+.camlist li { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.camlist label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.camlist input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--accent); flex: none; }
+#camlvl { min-height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; padding: 0 8px; }
+.linkbtn { background: none; border: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
 .audiochip { align-self: center; border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 4px 10px; font-size: 12.5px; color: var(--muted); white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
 .audiochip i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); display: inline-block; }
 .audiochip.on i { background: var(--good); }
@@ -625,7 +639,7 @@ const speakable = s => String(s).replace(/\(.*?\)/g, '').replace(/…/g, '').rep
 const sayBtn = (text, label, mini) => `<button class="say${mini ? ' mini' : ''}" type="button" data-say="${esc(speakable(text))}" aria-label="Ouvir ${esc(label || text)}">${SPK}</button>`;
 
 /* ---------- Progresso: db por pessoa, com cópia local ---------- */
-const blank = () => ({ p: {}, last: null, known: {}, days: {}, stops: {}, grades: [], srs: {} });
+const blank = () => ({ p: {}, last: null, known: {}, days: {}, stops: {}, grades: [], srs: {}, mine: [] });
 const store = {
   db: null, uid: null, data: blank(), essays: {},
   key: 'polski-progress-v1',
@@ -694,6 +708,7 @@ function mergeProgress(a, b) {
   for (const k of new Set([...Object.keys(a.days), ...Object.keys(b.days)])) out.days[k] = Math.max(a.days[k] || 0, b.days[k] || 0);
   out.stops = Object.assign({}, a.stops, b.stops);
   for (const k of new Set([...Object.keys(a.srs), ...Object.keys(b.srs)])) { const x = a.srs[k], y = b.srs[k]; out.srs[k] = !x ? y : !y ? x : (x.d > y.d || (x.d === y.d && x.b >= y.b) ? x : y); }
+  const ms = new Map(); for (const x of [...(a.mine || []), ...(b.mine || [])]) { const k = x.lvl + '|' + String(x.pl).toLowerCase(); if (!ms.has(k) || (x.at || '') > (ms.get(k).at || '')) ms.set(k, x); } out.mine = [...ms.values()].sort((p, q) => (p.at || '') < (q.at || '') ? 1 : -1);
   const seen = new Set(); out.grades = [...a.grades, ...b.grades].filter(g => { const k = g.id + g.at; if (seen.has(k)) return false; seen.add(k); return true; }).sort((p, q) => p.at < q.at ? -1 : 1);
   return out;
 }
@@ -745,7 +760,7 @@ const gsync = {
       const r = await this.remote();
       if (r && r.data) {
         const before = JSON.stringify([store.data, store.essays]);
-        store.data = mergeProgress(store.data, r.data); store.essays = mergeEssays(store.essays, r.essays || {});
+        store.data = mergeProgress(store.data, r.data); store.essays = mergeEssays(store.essays, r.essays || {}); mineRegister();
         try { localStorage.setItem(store.key, JSON.stringify(store.data)); localStorage.setItem(store.key + '-essays', JSON.stringify(store.essays)); } catch (e) {}
         if (before !== JSON.stringify([store.data, store.essays]) && !quiet) render();
       }
@@ -859,7 +874,9 @@ const level = id => COURSE.levels[id] || [];
 const chId = (lvl, n) => lvl + '-' + n;
 const findCh = (lvl, n) => level(lvl).find(c => c.n === n);
 const allWords = ch => ch.vocab.flatMap(g => g.w.map(w => ({ pl: w[0], pt: w[1], note: w[2] || '' })));
-const bankGroups = lvl => COURSE.banks[lvl] || [];
+const mineList = () => store.data.mine || (store.data.mine = []);
+const mineGroups = lvl => { const w = mineList().filter(x => x.lvl === lvl); return w.length ? [{ t: 'Minhas palavras (câmera)', pl: 'Moje słowa', mine: true, w: w.map(x => [x.pl, x.pt, x.note || '', x.src ? 'da foto: ' + x.src : 'da câmera']) }] : []; };
+const bankGroups = lvl => [...mineGroups(lvl), ...(COURSE.banks[lvl] || [])];
 const bankWords = lvl => bankGroups(lvl).flatMap(g => g.w.map(w => ({ pl: w[0], pt: w[1], g: w[2] || '', note: w[3] || '' })));
 const wkey = (lvl, pl) => lvl + '|' + pl.toLowerCase();
 const levelVocab = lvl => { const m = new Map(); for (const c of level(lvl)) for (const w of allWords(c)) m.set(wkey(lvl, w.pl), w); for (const w of bankWords(lvl)) m.set(wkey(lvl, w.pl), w); return m; };
@@ -883,6 +900,7 @@ function parseHash() {
   if (m) return { name: 'bank', lvl: m[1] || ui.lvl };
   if (h === 'progresso') return { name: 'stats', lvl: ui.lvl };
   if (h === 'revisao') return { name: 'review', lvl: ui.lvl };
+  if (h === 'camera') return { name: 'cam', lvl: ui.lvl };
   m = h.match(/^nivel-(a1|a2|b1|b2)$/);
   if (m) return { name: 'home', lvl: m[1] };
   return { name: 'home', lvl: ui.lvl };
@@ -910,29 +928,32 @@ function render() {
   else if (view.name === 'bank') renderBank();
   else if (view.name === 'stats') renderStats();
   else if (view.name === 'review') renderReview();
+  else if (view.name === 'cam') renderCamera();
   else renderHome();
   audio.update();
 }
 function renderNav() {
-  const lvlNav = view.name === 'stats' || view.name === 'review' ? '' : COURSE.meta.map(m => {
+  const lvlNav = view.name === 'stats' || view.name === 'review' || view.name === 'cam' ? '' : COURSE.meta.map(m => {
     const has = level(m.id).length || bankGroups(m.id).length;
     const target = view.name === 'bank' ? 'vocabulario-' + m.id : 'nivel-' + m.id;
     return `<button type="button" data-act="level" data-go="${target}" aria-pressed="${ui.lvl === m.id}" ${has ? '' : 'disabled'}>${m.name}${level(m.id).length || view.name === 'bank' ? '' : '<small>vocab.</small>'}</button>`;
   }).join('');
   document.getElementById('levels').innerHTML = lvlNav;
   document.getElementById('levels').style.display = lvlNav ? '' : 'none';
-  const cur = view.name === 'bank' ? 'bank' : view.name === 'stats' ? 'stats' : view.name === 'review' ? 'review' : 'course';
+  const cur = view.name === 'cam' ? 'cam' : view.name === 'bank' ? 'bank' : view.name === 'stats' ? 'stats' : view.name === 'review' ? 'review' : 'course';
   const due = srsDueKeys().length;
   document.getElementById('mainnav').innerHTML = `
     <a href="#nivel-${ui.lvl}" ${cur === 'course' ? 'aria-current="page"' : ''}>Curso</a>
     <a href="#vocabulario-${ui.lvl}" ${cur === 'bank' ? 'aria-current="page"' : ''}>Vocabulário</a>
     <a href="#revisao" ${cur === 'review' ? 'aria-current="page"' : ''}>Revisão${due ? ` <span class="badge">${due}</span>` : ''}</a>
     <a href="#progresso" ${cur === 'stats' ? 'aria-current="page"' : ''}>Progresso</a>
+    <a href="#camera" ${cur === 'cam' ? 'aria-current="page"' : ''}>Câmera</a>
     <span class="spacer"></span>
     <button class="audiochip" id="audiochip" type="button" data-act="audiohelp"></button>`;
   document.getElementById('bottomnav').innerHTML = `
     <a href="#nivel-${ui.lvl}" ${cur === 'course' ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="4"/></svg><span>Hoje</span></a>
     <a href="#vocabulario-${ui.lvl}" ${cur === 'bank' ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span>Palavras</span></a>
+    <a href="#camera" ${cur === 'cam' ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Câmera</span></a>
     <a href="#revisao" ${cur === 'review' ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>Revisão</span>${due ? `<b class="badge">${due}</b>` : ''}</a>
     <a href="#progresso" ${cur === 'stats' ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Progresso</span></a>`;
   document.body.classList.toggle('in-lesson', !!ui.ls || (view.name === 'ch' && view.tab === 'licao'));
@@ -1719,6 +1740,9 @@ document.addEventListener('click', async e => {
     case 'audiohelp': ui.showHelp = !ui.showHelp; render(); if (ui.showHelp) document.getElementById('audiohelp')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); break;
     case 'gsconnect': { const v = (document.getElementById('ghtoken') || {}).value || ''; if (v.trim().length < 20) { toast('Cole o token do GitHub.'); break; } await gsync.connect(v); render(); break; }
     case 'gssync': gsync.sync(); break;
+    case 'gemsave': { const v = ((document.getElementById('gemkey') || {}).value || '').trim(); if (v.length < 20) { toast('Cole a chave do Gemini.'); break; } gem.setKey(v); render(); break; }
+    case 'gemforget': gem.setKey(''); ui.cam = null; render(); break;
+    case 'camadd': camAdd(); break;
     case 'gsoff': gsync.off(); render(); break;
     case 'rate': audio.rate = +b.dataset.r; try { localStorage.setItem('polski-rate', audio.rate); } catch (err) {} document.querySelectorAll('[data-act="rate"]').forEach(x => x.setAttribute('aria-pressed', String(Math.abs(audio.rate - +x.dataset.r) < .08))); audio.say('Dzień dobry! Jak się masz?'); break;
     case 'tab': go(`${view.lvl}-${view.n}-${b.dataset.tab}`); document.querySelector('.tabs')?.scrollIntoView({ block: 'start' }); break;
@@ -2013,6 +2037,131 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act=
 const SRS_INT = [0, 1, 2, 4, 7, 15, 30, 60];
 const dayPlus = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 let wordIdx = null;
+/* ---------- Câmera: foto → Gemini lê e traduz → palavras entram no curso ---------- */
+const gem = {
+  KEY: 'polski-gemini-key', MKEY: 'polski-gemini-model',
+  key() { try { return localStorage.getItem(this.KEY) || ''; } catch (e) { return ''; } },
+  model() { try { return localStorage.getItem(this.MKEY) || 'gemini-flash-latest'; } catch (e) { return 'gemini-flash-latest'; } },
+  setKey(k) { try { k ? localStorage.setItem(this.KEY, k) : localStorage.removeItem(this.KEY); } catch (e) {} },
+  async call(model, body) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': this.key() }, body: JSON.stringify(body) });
+    if (!r.ok) { const t = await r.text(); const e = new Error(t.slice(0, 400)); e.status = r.status; throw e; }
+    return r.json();
+  },
+  async pickModel() {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': this.key() } });
+    const j = await r.json();
+    const ms = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /flash/.test(m.name) && !/lite|image|tts|audio|live|exp|preview/.test(m.name)).map(m => m.name.replace('models/', ''));
+    ms.sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+    return ms[0];
+  },
+  async read(b64, lvl) {
+    const meta = COURSE.meta.find(m => m.id === lvl);
+    const prompt = `Você ajuda um brasileiro a aprender polonês (nível atual: ${meta ? meta.name : 'A1'}). Analise a foto.
+1) Se houver texto em polonês (placas, cardápios, embalagens, livros, telas), transcreva-o em "texto_pl" e traduza para o português do Brasil em "texto_pt". Se não houver texto em polonês, deixe os dois vazios.
+2) Em "palavras", liste até 15 palavras ou expressões úteis para estudar: as que aparecem no texto polonês e, se a foto mostrar objetos, o nome em polonês dos objetos principais. Se o texto da foto estiver em outra língua, traduza os itens para o polonês.
+Para cada item: "pl" na forma de dicionário (substantivo no nominativo singular, verbo no infinitivo; expressões fixas inteiras), "pt" em português do Brasil, "genero" = m, f, n, pl, v (verbo), adj ou expr, "ex_pl" uma frase curta e simples em polonês usando a palavra, "ex_pt" a tradução da frase, e "nivel" (A1, A2, B1 ou B2). Não repita itens. Use a ortografia polonesa correta (ą, ę, ł, ó, ś, ż, ź, ć, ń).`;
+    const body = { contents: [{ role: 'user', parts: [{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }],
+      generationConfig: { temperature: 0.2, responseMimeType: 'application/json', responseSchema: { type: 'OBJECT', properties: {
+        texto_pl: { type: 'STRING' }, texto_pt: { type: 'STRING' },
+        palavras: { type: 'ARRAY', items: { type: 'OBJECT', properties: { pl: { type: 'STRING' }, pt: { type: 'STRING' }, genero: { type: 'STRING' }, ex_pl: { type: 'STRING' }, ex_pt: { type: 'STRING' }, nivel: { type: 'STRING' } }, required: ['pl', 'pt'] } } }, required: ['palavras'] } } };
+    let model = this.model(), j;
+    try { j = await this.call(model, body); }
+    catch (e) {
+      if (e.status !== 404 && e.status !== 400) throw e;
+      const alt = await this.pickModel(); if (!alt || alt === model) throw e;
+      try { localStorage.setItem(this.MKEY, alt); } catch (er) {}
+      j = await this.call(alt, body);
+    }
+    const txt = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
+    const out = JSON.parse(txt);
+    out.palavras = (out.palavras || []).filter(w => w && w.pl && w.pt).map(w => ({ pl: String(w.pl).trim(), pt: String(w.pt).trim(), note: ({ m: 'm', f: 'f', n: 'n', pl: 'pl', v: 'v' })[String(w.genero || '').toLowerCase()] || '', ex: w.ex_pl ? [String(w.ex_pl), String(w.ex_pt || '')] : null, nivel: String(w.nivel || '').toLowerCase() }));
+    return out;
+  },
+};
+function mineRegister() {
+  for (const x of mineList()) if (x.ex && x.ex[0]) { const m = (COURSE.moreEx[x.lvl] = COURSE.moreEx[x.lvl] || {}); const have = m[x.pl] || []; if (!have.some(e => e[0] === x.ex[0])) m[x.pl] = have.concat([x.ex]); }
+  wordIdx = null; corpus = null; for (const k in exCacheLocal) delete exCacheLocal[k];
+}
+function shrinkImage(file) {
+  return new Promise((ok, bad) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { const max = 1280, r = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * r); c.height = Math.round(img.height * r); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.85)); };
+    img.onerror = () => { URL.revokeObjectURL(url); bad(new Error('imagem')); };
+    img.src = url;
+  });
+}
+async function camFile(file) {
+  if (!file) return;
+  const C = ui.cam = { busy: true, img: null, res: null, err: null, sel: new Set(), lvl: ui.lvl };
+  render();
+  try {
+    C.img = await shrinkImage(file); render();
+    C.res = await gem.read(C.img.split(',')[1], C.lvl);
+    C.res.palavras.forEach((w, i) => { if (!wordIndex().has(wkey(C.lvl, w.pl))) C.sel.add(i); });
+  } catch (e) {
+    C.err = e.status === 400 && /API key|API_KEY/i.test(e.message) ? 'A chave do Gemini não foi aceita. Confira se copiou a chave inteira.' : e.status === 429 ? 'O Gemini recusou por excesso de pedidos (limite gratuito). Espere um minuto e tente de novo.' : e.message === 'imagem' ? 'Não consegui abrir essa imagem.' : navigator.onLine === false ? 'Sem internet: a leitura da foto precisa de conexão.' : 'Não consegui ler a foto agora. ' + (e.message || '').slice(0, 160);
+  }
+  C.busy = false; render();
+}
+function camAdd() {
+  const C = ui.cam; if (!C || !C.res) return;
+  let n = 0;
+  C.res.palavras.forEach((w, i) => {
+    if (!C.sel.has(i)) return;
+    const k = wkey(C.lvl, w.pl), list = mineList();
+    if (!list.some(x => x.lvl === C.lvl && x.pl.toLowerCase() === w.pl.toLowerCase()) && !levelVocab(C.lvl).has(k)) { list.unshift({ lvl: C.lvl, pl: w.pl, pt: w.pt, note: w.note, ex: w.ex, src: (C.res.texto_pl || '').slice(0, 60), at: new Date().toISOString() }); n++; }
+    mineRegister();
+    const s = srs(); if (!s[k]) s[k] = { b: 0, d: today() };
+  });
+  mineRegister(); store.save();
+  C.saved = n; C.res = null; C.img = null; C.sel = new Set();
+  toast(n ? `${n} palavra${n > 1 ? 's' : ''} adicionada${n > 1 ? 's' : ''}: já estão na Revisão de hoje.` : 'Essas palavras já estavam no curso: foram para a Revisão de hoje.');
+  render();
+}
+function renderCamera() {
+  const C = ui.cam || {}, key = gem.key(), mine = mineList();
+  const lvlOpts = COURSE.meta.map(m => `<option value="${m.id}" ${(C.lvl || ui.lvl) === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('');
+  const res = C.res;
+  app.innerHTML = `${helpSlot()}
+  <section class="hero" style="padding-bottom:6px"><div>
+    <div class="eyebrow">Câmera</div>
+    <h1>Fotografe e <em>aprenda</em></h1>
+    <p>Tire uma foto de uma placa, um cardápio, uma embalagem ou de objetos. O Gemini lê, traduz e sugere as palavras. As que você escolher entram no seu vocabulário, com exemplo e áudio, e vão para a Revisão.</p>
+  </div></section>
+  ${!key ? `<div class="camcard">
+    <h3>Ligar o Gemini (uma vez por aparelho)</h3>
+    <ol><li>Abra <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> e entre com sua conta Google.</li><li>Toque em <b>Create API key</b> e copie a chave (começa com <code>AIza</code>). O uso básico é gratuito.</li><li>Cole aqui e salve. A chave fica só neste aparelho.</li></ol>
+    <label class="wc" for="gemkey">Chave do Gemini</label>
+    <div class="camrow"><input id="gemkey" type="password" autocomplete="off" placeholder="AIza..."><button class="btn accent" type="button" data-act="gemsave">Salvar</button></div>
+  </div>` : `
+  <div class="camcard">
+    <div class="camrow">
+      <label class="btn accent cambtn"><input id="camshot" type="file" accept="image/*" capture="environment" hidden>Tirar foto</label>
+      <label class="btn cambtn"><input id="camgal" type="file" accept="image/*" hidden>Escolher da galeria</label>
+    </div>
+    <p class="wc">Nível das palavras novas: <select id="camlvl" aria-label="Nível">${lvlOpts}</select></p>
+    ${C.img ? `<img class="camimg" src="${C.img}" alt="Foto enviada">` : ''}
+    ${C.busy ? '<p class="camstatus">Lendo a foto com o Gemini…</p>' : ''}
+    ${C.err ? `<p class="camstatus bad">${esc(C.err)}</p>` : ''}
+  </div>
+  ${res ? `<div class="camcard">
+    ${res.texto_pl ? `<h3>Texto na foto</h3><p><span lang="pl">${esc(res.texto_pl)}</span> ${sayBtn(res.texto_pl, 'o texto')}</p><p class="tr">${esc(res.texto_pt || '')}</p>` : ''}
+    <h3>Palavras encontradas</h3>
+    ${res.palavras.length ? `<ul class="camlist">${res.palavras.map((w, i) => { const had = wordIndex().has(wkey(C.lvl, w.pl)); return `<li><label><input type="checkbox" data-act="camsel" data-i="${i}" ${C.sel.has(i) ? 'checked' : ''}>
+      <span><b lang="pl">${esc(w.pl)}</b> ${w.note ? `<span class="g">${esc(w.note)}</span>` : ''} · ${esc(w.pt)}${had ? ' <span class="wc">(já está no curso)</span>' : ''}${w.ex ? `<br><span class="wc"><span lang="pl">${esc(w.ex[0])}</span> · ${esc(w.ex[1])}</span>` : ''}</span></label>${sayBtn(firstForm(w.pl), w.pl, true)}</li>`; }).join('')}</ul>
+    <button class="btn accent" type="button" data-act="camadd">Adicionar ${C.sel.size} palavra${C.sel.size === 1 ? '' : 's'} ao curso</button>` : '<p class="wc">Não encontrei palavras para estudar nesta foto.</p>'}
+  </div>` : ''}
+  ${mine.length ? `<div class="camcard"><h3>Suas palavras da câmera</h3><p>${mine.length} palavra${mine.length > 1 ? 's' : ''} salva${mine.length > 1 ? 's' : ''}. Elas aparecem no Vocabulário de cada nível, no tema <b>Minhas palavras</b>, e entram na Revisão.</p>
+    <p class="camrow">${COURSE.meta.filter(m => mine.some(x => x.lvl === m.id)).map(m => `<a class="btn sm" href="#vocabulario-${m.id}">Ver no ${esc(m.name)} →</a>`).join('')}<a class="btn sm" href="#revisao">Revisar agora →</a></p></div>` : ''}
+  <p class="wc" style="margin-top:14px">Gemini conectado neste aparelho. <button class="linkbtn" type="button" data-act="gemforget">Trocar chave</button></p>`}`;
+}
+document.addEventListener('change', e => {
+  if (e.target.id === 'camshot' || e.target.id === 'camgal') { const f = e.target.files && e.target.files[0]; e.target.value = ''; camFile(f); }
+  if (e.target.dataset && e.target.dataset.act === 'camsel' && ui.cam) { const C = ui.cam, i = +e.target.dataset.i; e.target.checked ? C.sel.add(i) : C.sel.delete(i); const ab = document.querySelector('[data-act="camadd"]'); if (ab) ab.textContent = `Adicionar ${C.sel.size} palavra${C.sel.size === 1 ? '' : 's'} ao curso`; }
+  if (e.target.id === 'camlvl') { ui.cam = Object.assign(ui.cam || {}, { lvl: e.target.value }); if (!ui.cam.sel) ui.cam.sel = new Set(); }
+});
+
 function wordIndex() {
   if (wordIdx) return wordIdx;
   wordIdx = new Map();
@@ -2236,6 +2385,7 @@ store.init();
 route();
 audio.init();
 setSync('Progresso salvo neste navegador.');
+mineRegister();
 gsync.init();
 window.__more = moreExamples; window.__vr = voiceResult;
 })();
