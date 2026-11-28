@@ -21,33 +21,55 @@ jobs:
           distribution: temurin
           java-version: 17
       - name: Instalar Capacitor
-        run: npm install --legacy-peer-deps
+        shell: bash
+        run: |
+          set -eo pipefail
+          trap 'echo "::error title=Instalar Capacitor::$(tail -c 2500 "$RUNNER_TEMP/step.log" | tr "\r\n" "  " | sed "s/%/%25/g")"' ERR
+          {
+            npm install --legacy-peer-deps
+          } 2>&1 | tee "$RUNNER_TEMP/step.log"
       - name: Montar www
         run: |
           mkdir www
           cp index.html icon.svg www/
           cp -r data www/data
       - name: Criar projeto Android
+        shell: bash
         run: |
-          npx cap add android
-          npx cap sync android
-          M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>\n    <application#' $M
-          for d in branding/android/mipmap-*; do cp $d/*.png android/app/src/main/res/$(basename $d)/; done
-          BGF=android/app/src/main/res/values/ic_launcher_background.xml
-          if [ -f $BGF ]; then sed -i 's#<color name="ic_launcher_background">[^<]*</color>#<color name="ic_launcher_background">\#1B2130</color>#' $BGF; else printf '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_launcher_background">#1B2130</color></resources>\n' > $BGF; fi
-          G=android/app/build.gradle
-          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}0/; s/versionName \"1.0\"/versionName \"2.${{ github.run_number }}\"/" $G
+          set -eo pipefail
+          trap 'echo "::error title=Criar projeto Android::$(tail -c 2500 "$RUNNER_TEMP/step.log" | tr "\r\n" "  " | sed "s/%/%25/g")"' ERR
+          {
+            npx cap add android
+            npx cap sync android
+            M=android/app/src/main/AndroidManifest.xml
+            sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>\n    <application#' $M
+            for d in branding/android/mipmap-*; do cp $d/*.png android/app/src/main/res/$(basename $d)/; done
+            BGF=android/app/src/main/res/values/ic_launcher_background.xml
+            if [ -f $BGF ]; then sed -i 's#<color name="ic_launcher_background">[^<]*</color>#<color name="ic_launcher_background">\#1B2130</color>#' $BGF; else printf '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_launcher_background">#1B2130</color></resources>\n' > $BGF; fi
+            G=android/app/build.gradle
+            sed -i "s/versionCode 1/versionCode ${{ github.run_number }}0/; s/versionName \"1.0\"/versionName \"2.${{ github.run_number }}\"/" $G
+          } 2>&1 | tee "$RUNNER_TEMP/step.log"
       - name: Compilar
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon
-      - name: Assinar
+        shell: bash
         run: |
-          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          UNSIGNED=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
-          $BT/zipalign -p -f 4 "$UNSIGNED" aligned.apk
-          $BT/apksigner sign --ks signing/polski.jks --ks-pass pass:polskipowoli --key-pass pass:polskipowoli --ks-key-alias polski --out polski-powoli.apk aligned.apk
-          $BT/apksigner verify polski-powoli.apk
+          set -eo pipefail
+          trap 'echo "::error title=Compilar::$(tail -c 2500 "$RUNNER_TEMP/step.log" | tr "\r\n" "  " | sed "s/%/%25/g")"' ERR
+          {
+            ./gradlew assembleRelease --no-daemon
+          } 2>&1 | tee "$RUNNER_TEMP/step.log"
+      - name: Assinar
+        shell: bash
+        run: |
+          set -eo pipefail
+          trap 'echo "::error title=Assinar::$(tail -c 2500 "$RUNNER_TEMP/step.log" | tr "\r\n" "  " | sed "s/%/%25/g")"' ERR
+          {
+            BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+            UNSIGNED=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
+            $BT/zipalign -p -f 4 "$UNSIGNED" aligned.apk
+            $BT/apksigner sign --ks signing/polski.jks --ks-pass pass:polskipowoli --key-pass pass:polskipowoli --ks-key-alias polski --out polski-powoli.apk aligned.apk
+            $BT/apksigner verify polski-powoli.apk
+          } 2>&1 | tee "$RUNNER_TEMP/step.log"
       - uses: actions/upload-artifact@v4
         with:
           name: apk
@@ -72,15 +94,25 @@ jobs:
           cp -r data desktop/app/data
       - name: Instalar Electron
         working-directory: desktop
-        run: npm install
+        shell: bash
+        run: |
+          set -eo pipefail
+          trap 'echo "::error title=Instalar Electron::$(tail -c 2500 "$RUNNER_TEMP/step.log" | tr "\r\n" "  " | sed "s/%/%25/g")"' ERR
+          {
+            npm install
+          } 2>&1 | tee "$RUNNER_TEMP/step.log"
       - name: Empacotar
         working-directory: desktop
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$RUNNER_OS" = "Windows" ]; then T="--win"; else T="--linux"; fi
-          npx electron-builder $T --publish never -c.extraMetadata.version=2.${{ github.run_number }}.0
+          set -eo pipefail
+          trap 'echo "::error title=Empacotar::$(tail -c 2500 "$RUNNER_TEMP/step.log" | tr "\r\n" "  " | sed "s/%/%25/g")"' ERR
+          {
+            if [ "$RUNNER_OS" = "Windows" ]; then T="--win"; else T="--linux"; fi
+            npx electron-builder $T --publish never -c.extraMetadata.version=2.${{ github.run_number }}.0
+          } 2>&1 | tee "$RUNNER_TEMP/step.log"
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-${{ matrix.os }}
