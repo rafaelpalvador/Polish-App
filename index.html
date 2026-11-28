@@ -326,6 +326,11 @@ details.busuu ol { margin: 6px 0 0; padding-left: 20px; }
 .camlist label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
 .camlist input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--accent); flex: none; }
 #camlvl { min-height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; padding: 0 8px; }
+.vgroup { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 10px 0; }
+.vgroup > b { flex-basis: 100%; }
+.vgroup .wc { flex-basis: 100%; margin-top: -4px; }
+.vopt { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+.vopt[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .linkbtn { background: none; border: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
 .audiochip { align-self: center; border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 4px 10px; font-size: 12.5px; color: var(--muted); white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
 .audiochip i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); display: inline-block; }
@@ -799,6 +804,91 @@ function syncHTML() {
 function setSync(t) { document.getElementById('syncnote').textContent = t; }
 
 /* ---------- Áudio: voz do Claude, ou voz polonesa do aparelho ---------- */
+/* ---------- Vozes mais naturais: Gemini (online, guardada no aparelho) ou Piper (offline, baixada uma vez) ---------- */
+const XV_OPTS = {
+  device: { label: 'Voz do aparelho', short: 'Voz do aparelho' },
+  'gemini:Kore': { label: 'Gemini · feminina (Kore)', short: 'Voz Gemini', gem: 'Kore' },
+  'gemini:Charon': { label: 'Gemini · masculina (Charon)', short: 'Voz Gemini', gem: 'Charon' },
+  'piper:pl_PL-gosia-medium': { label: 'Piper · Gosia (feminina)', short: 'Voz Gosia', piper: 'pl_PL-gosia-medium' },
+  'piper:pl_PL-darkman-medium': { label: 'Piper · Darkman (masculina)', short: 'Voz Darkman', piper: 'pl_PL-darkman-medium' },
+  'piper:pl_PL-mc_speech-medium': { label: 'Piper · MC Speech (masculina)', short: 'Voz MC Speech', piper: 'pl_PL-mc_speech-medium' },
+};
+const xv = {
+  K: 'polski-voice-engine', cur: null, lib: null, failed: false, status: '',
+  engine() { try { const v = localStorage.getItem(this.K) || 'device'; return XV_OPTS[v] ? v : 'device'; } catch (e) { return 'device'; } },
+  set(v) { try { localStorage.setItem(this.K, v); } catch (e) {} this.failed = false; audio.update(); },
+  on() { const e = this.engine(); return e !== 'device' && !(XV_OPTS[e].gem && !gem.key()); },
+  idb() {
+    if (this._db) return this._db;
+    return (this._db = new Promise((ok, bad) => { const r = indexedDB.open('polski-audio', 1); r.onupgradeneeded = () => r.result.createObjectStore('clips'); r.onsuccess = () => ok(r.result); r.onerror = () => bad(r.error); }));
+  },
+  async get(k) { try { const db = await this.idb(); return await new Promise(ok => { const q = db.transaction('clips').objectStore('clips').get(k); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }); } catch (e) { return null; } },
+  async put(k, v) { try { const db = await this.idb(); db.transaction('clips', 'readwrite').objectStore('clips').put(v, k); } catch (e) {} },
+  wav(pcm, rate) {
+    const h = new ArrayBuffer(44), d = new DataView(h), w = (o, s) => { for (let i = 0; i < s.length; i++) d.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, 'RIFF'); d.setUint32(4, 36 + pcm.length, true); w(8, 'WAVE'); w(12, 'fmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+    d.setUint32(24, rate, true); d.setUint32(28, rate * 2, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); w(36, 'data'); d.setUint32(40, pcm.length, true);
+    return new Blob([h, pcm], { type: 'audio/wav' });
+  },
+  async gemini(text, voice) {
+    const body = { contents: [{ parts: [{ text: 'Say in Polish, with clear, natural pronunciation: ' + text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } } };
+    let last;
+    for (const m of ['gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts']) {
+      try {
+        const j = await gem.call(m, body);
+        const part = ((((j.candidates || [])[0] || {}).content || {}).parts || []).find(p => p.inlineData || p.inline_data);
+        const inl = part && (part.inlineData || part.inline_data); if (!inl) throw new Error('sem áudio');
+        const bin = atob(inl.data), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        const r = +(String(inl.mimeType || inl.mime_type || '').match(/rate=(\d+)/) || [0, 24000])[1];
+        return this.wav(u8, r);
+      } catch (e) { last = e; if (e.status !== 404 && e.status !== 400) break; }
+    }
+    throw last;
+  },
+  async piperLib() {
+    if (this.lib) return this.lib;
+    this.lib = await import('https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.4/+esm');
+    return this.lib;
+  },
+  async piperReady(id, progress) {
+    const t = await this.piperLib();
+    const have = await t.stored().catch(() => []);
+    if (!have.includes(id)) await t.download(id, p => progress && p.total && progress(Math.round(p.loaded / p.total * 100)));
+    return t;
+  },
+  async piper(text, id) { const t = await this.piperReady(id); return await t.predict({ text, voiceId: id }); },
+  async play(blob, onEnd) {
+    this.stop();
+    const a = this.cur = new Audio(URL.createObjectURL(blob));
+    a.preservesPitch = true; a.playbackRate = Math.max(0.5, audio.rate);
+    a.onended = () => { URL.revokeObjectURL(a.src); onEnd && onEnd(); };
+    a.onerror = () => onEnd && onEnd();
+    await a.play();
+  },
+  async say(text, onEnd) {
+    const eng = this.engine(), o = XV_OPTS[eng], k = eng + '|' + text;
+    let blob = await this.get(k);
+    if (!blob) { blob = o.gem ? await this.gemini(text, o.gem) : await this.piper(text, o.piper); this.put(k, blob); }
+    await this.play(blob, onEnd);
+  },
+  stop() { try { if (this.cur) { this.cur.pause(); this.cur = null; } } catch (e) {} },
+  fail(e) {
+    if (this.failed) return; this.failed = true;
+    const o = XV_OPTS[this.engine()];
+    toast(o.gem && e && e.status === 429 ? 'Limite gratuito do Gemini atingido por agora. Usando a voz do aparelho; os áudios já ouvidos continuam com a voz do Gemini.' : navigator.onLine === false ? 'Sem internet: áudios novos usam a voz do aparelho até a conexão voltar.' : 'A voz escolhida falhou agora. Usando a voz do aparelho.');
+  },
+};
+function voicePickHTML() {
+  const cur = xv.engine();
+  const btn = v => `<button type="button" class="vopt" data-act="xvset" data-v="${v}" aria-pressed="${cur === v}">${esc(XV_OPTS[v].label)}</button>`;
+  return `<h4>Escolher a voz</h4>
+  <p>A voz do aparelho é grátis e funciona sem internet, mas soa mais robótica. Estas soam mais naturais:</p>
+  <div class="vgroup"><b>Do aparelho</b>${btn('device')}</div>
+  <div class="vgroup"><b>Gemini</b> <span class="wc">a mais natural. Usa a chave do Gemini da aba Câmera${gem.key() ? '' : ' (ainda não configurada)'}. Cada frase é gerada uma vez e fica guardada no aparelho, então depois funciona sem internet.</span>${btn('gemini:Kore')}${btn('gemini:Charon')}</div>
+  <div class="vgroup"><b>Piper</b> <span class="wc">grátis e 100% offline depois de baixar (cerca de 60 MB por voz, uma vez só).</span>${btn('piper:pl_PL-gosia-medium')}${btn('piper:pl_PL-darkman-medium')}${btn('piper:pl_PL-mc_speech-medium')}</div>
+  <p class="wc" id="xvstatus">${esc(xv.status)}</p>
+  <p class="wc">No Android, você também pode trocar a voz do Google: Configurações → Saída de texto para fala → Mecanismo do Google → Instalar dados de voz → Polski → escolha outra voz.</p>`;
+}
 const audio = {
   tts: null, voice: null, native: null, rate: 0.75,
   async init() {
@@ -813,18 +903,19 @@ const audio = {
     try { if (window.claude?.use) { this.tts = await claude.use('tts'); this.update(); } } catch (e) {}
     this.update();
   },
-  can() { return !!(this.tts || this.native || this.voice); },
-  mode() { return this.tts ? 'claude' : (this.native || this.voice) ? 'device' : 'none'; },
+  can() { return !!(xv.on() || this.tts || this.native || this.voice); },
+  mode() { return xv.on() ? 'xv' : this.tts ? 'claude' : (this.native || this.voice) ? 'device' : 'none'; },
   update() {
     document.body.classList.toggle('no-audio', !this.can());
     const c = document.getElementById('audiochip'); if (!c) return;
     const m = this.mode();
     c.className = 'audiochip ' + (m === 'none' ? 'off' : 'on');
-    c.innerHTML = `<i></i>${m === 'claude' ? 'Voz do Claude' : m === 'device' ? 'Voz do aparelho' : 'Ativar áudio'}`;
+    c.innerHTML = `<i></i>${m === 'xv' ? esc(XV_OPTS[xv.engine()].short) : m === 'claude' ? 'Voz do Claude' : m === 'device' ? 'Voz do aparelho' : 'Ativar áudio'}`;
   },
   async say(text, onEnd) {
     text = speakable(text); if (!text) { onEnd && onEnd(); return; }
     store.log(1);
+    if (xv.on() && !xv.failed) { try { await xv.say(text, onEnd); return; } catch (e) { xv.fail(e); } }
     if (this.tts) {
       try { await this.tts.speak(text, { language: 'pl', rate: this.rate }); onEnd && onEnd(); return; }
       catch (e) {
@@ -845,12 +936,12 @@ const audio = {
       } catch (e) { onEnd && onEnd(); }
     } else { toast('Sem voz polonesa nesta tela. Veja "Como ativar o áudio".'); onEnd && onEnd(); }
   },
-  stop() { try { this.tts && this.tts.stop(); } catch (e) {} try { this.native && this.native.stop(); } catch (e) {} try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} },
+  stop() { xv.stop(); try { this.tts && this.tts.stop(); } catch (e) {} try { this.native && this.native.stop(); } catch (e) {} try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} },
 };
 function audioHelpHTML() {
   return `<div class="audiohelp" id="audiohelp"><h4>Como ativar o áudio</h4>
   <p class="mono" style="font-size:12px;color:var(--muted)">Diagnóstico: plataforma nativa ${(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) ? "sim" : "não"} · plugin de voz ${audio.native ? "ok" : "não carregado"} · voz do navegador ${audio.voice ? "ok" : "não encontrada"}</p>
-  <p>${audio.mode() === 'claude' ? 'Você está ouvindo a voz do Claude, que só funciona no navegador.' : audio.mode() === 'device' ? 'Você está ouvindo a voz polonesa do seu aparelho.' : 'Esta tela não tem nenhuma voz polonesa disponível.'} O app tenta, nesta ordem: a voz do Claude (navegador no computador), e depois a voz polonesa do aparelho.</p>
+  <p>${audio.mode() === 'xv' ? `Você está ouvindo a ${esc(XV_OPTS[xv.engine()].label)}.` : audio.mode() === 'claude' ? 'Você está ouvindo a voz do Claude, que só funciona no navegador.' : audio.mode() === 'device' ? 'Você está ouvindo a voz polonesa do seu aparelho.' : 'Esta tela não tem nenhuma voz polonesa disponível.'} O app tenta, nesta ordem: a voz do Claude (navegador no computador), e depois a voz polonesa do aparelho.</p>
   <ol>
     <li><b>No app do Claude no celular</b> a voz do Claude não está disponível. Abra o curso no navegador do celular (Chrome ou Safari) pelo link do artefato.</li>
     <li><b>Android:</b> Configurações → Sistema → Idiomas → Saída de texto para fala → Mecanismo do Google → Instalar dados de voz → <i>Polski</i>.</li>
@@ -858,6 +949,7 @@ function audioHelpHTML() {
     <li><b>Computador (Windows):</b> Configurações → Hora e idioma → Idioma → adicionar <i>Polski</i> com o recurso <i>Fala</i>. <b>Linux:</b> instale <code>speech-dispatcher</code> e <code>espeak-ng</code>.</li>
     <li>Depois de instalar, feche e abra a página de novo.</li>
   </ol>
+  ${voicePickHTML()}
   <p>${rateBar()}
   <button class="btn ghost sm" type="button" data-say="Dzień dobry! Jak się masz?">Testar: „Dzień dobry! Jak się masz?”</button></p>
   <h4>Microfone</h4>
@@ -1740,6 +1832,18 @@ document.addEventListener('click', async e => {
     case 'audiohelp': ui.showHelp = !ui.showHelp; render(); if (ui.showHelp) document.getElementById('audiohelp')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); break;
     case 'gsconnect': { const v = (document.getElementById('ghtoken') || {}).value || ''; if (v.trim().length < 20) { toast('Cole o token do GitHub.'); break; } await gsync.connect(v); render(); break; }
     case 'gssync': gsync.sync(); break;
+    case 'xvset': {
+      const v = b.dataset.v, o = XV_OPTS[v]; if (!o) break;
+      if (o.gem && !gem.key()) { toast('Primeiro ligue o Gemini na aba Câmera (cole a chave).'); break; }
+      xv.set(v); xv.status = ''; render();
+      if (o.piper) {
+        const st = t => { xv.status = t; const el = document.getElementById('xvstatus'); if (el) el.textContent = t; };
+        st('Preparando a voz…');
+        try { await xv.piperReady(o.piper, pct => st(`Baixando a voz: ${pct}%`)); st('Voz pronta neste aparelho. Funciona sem internet.'); audio.say('Dzień dobry! Jak się masz?'); }
+        catch (e) { xv.set('device'); st('Não consegui baixar a voz agora (precisa de internet). Voltei para a voz do aparelho.'); render(); }
+      } else if (v !== 'device') audio.say('Dzień dobry! Jak się masz?');
+      break;
+    }
     case 'gemsave': { const v = ((document.getElementById('gemkey') || {}).value || '').trim(); if (v.length < 20) { toast('Cole a chave do Gemini.'); break; } gem.setKey(v); render(); break; }
     case 'gemforget': gem.setKey(''); ui.cam = null; render(); break;
     case 'camadd': camAdd(); break;
