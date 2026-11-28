@@ -274,6 +274,39 @@ details.busuu ol { margin: 6px 0 0; padding-left: 20px; }
 .mainnav a { padding: 10px 14px; text-decoration: none; color: var(--muted); font-weight: 600; font-size: 14.5px; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
 .mainnav a[aria-current="page"] { color: var(--ink); border-color: var(--accent); }
 .mainnav .spacer { flex: 1; }
+.bottomnav { display: none; }
+@media (max-width: 720px) {
+  .mainnav a { display: none; }
+  .mainnav { border-bottom: 0; justify-content: flex-end; margin: 0; position: absolute; top: 96px; right: 20px; overflow: visible; }
+  .wrap { position: relative; padding-bottom: 110px; }
+  .bottomnav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; justify-content: space-around; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); border-top: 1px solid var(--line); padding: 6px 4px calc(8px + env(safe-area-inset-bottom)); }
+  .bottomnav a { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; justify-content: center; text-decoration: none; color: var(--muted); font-size: 12px; font-weight: 600; border-radius: 14px; }
+  .bottomnav a svg { width: 24px; height: 24px; }
+  .bottomnav a[aria-current="page"] { color: var(--accent); }
+  .bottomnav .badge { position: absolute; top: 4px; left: calc(50% + 6px); }
+  body.in-lesson .bottomnav { display: none; }
+}
+/* Tela "Hoje" */
+.today { padding: 26px 0 8px; }
+.today .hi { color: var(--muted); font-size: 15px; }
+.today h1 { font-family: var(--display); font-weight: 400; font-size: clamp(36px, 8vw, 52px); line-height: 1.05; margin: 2px 0 18px; }
+.today h1 i { color: var(--accent); }
+.todaycard { background: var(--surface); border: 1px solid var(--line); border-radius: 26px; padding: 20px; }
+.todaycard .row { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; color: var(--muted); }
+.wave { display: flex; align-items: center; gap: 4px; height: 50px; margin: 16px 0; }
+.wave i { width: 5px; border-radius: 3px; background: var(--line); }
+.wave i.on { background: var(--accent); }
+.todaycard .btn { width: 100%; justify-content: center; min-height: 52px; font-size: 16px; }
+.minis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.minis a { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px; text-decoration: none; color: var(--ink); min-height: 86px; }
+.minis a b { display: block; font-size: 20px; font-weight: 800; }
+.minis a span { font-size: 13px; color: var(--muted); }
+/* Microfone grande na tarefa de fala */
+.mic.big { width: 128px; height: 128px; border-radius: 50%; padding: 0; justify-content: center; background: var(--accent); border: 0; color: var(--on-accent); box-shadow: 0 0 0 14px var(--accent-soft); margin: 18px auto 26px; }
+.mic.big svg { width: 46px; height: 46px; }
+.mic.big span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.mic.big.rec { box-shadow: 0 0 0 14px var(--accent-soft), 0 0 0 28px color-mix(in srgb, var(--accent-soft) 50%, transparent); }
+.falamic { display: flex; flex-direction: column; align-items: center; }
 .audiochip { align-self: center; border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 4px 10px; font-size: 12.5px; color: var(--muted); white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
 .audiochip i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); display: inline-block; }
 .audiochip.on i { background: var(--good); }
@@ -479,6 +512,7 @@ mark { background: var(--accent-soft); color: var(--accent); border-radius: 4px;
     <nav class="levels" id="levels" aria-label="Níveis"></nav>
   </header>
   <nav class="mainnav" id="mainnav" aria-label="Seções"></nav>
+  <nav class="bottomnav" id="bottomnav" aria-label="Seções"></nav>
   <main id="app" aria-live="polite"></main>
   <p class="syncnote" id="syncnote"></p>
 </div>
@@ -890,6 +924,12 @@ function renderNav() {
     <a href="#progresso" ${cur === 'stats' ? 'aria-current="page"' : ''}>Progresso</a>
     <span class="spacer"></span>
     <button class="audiochip" id="audiochip" type="button" data-act="audiohelp"></button>`;
+  document.getElementById('bottomnav').innerHTML = `
+    <a href="#nivel-${ui.lvl}" ${cur === 'course' ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="4"/></svg><span>Hoje</span></a>
+    <a href="#vocabulario-${ui.lvl}" ${cur === 'bank' ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span>Palavras</span></a>
+    <a href="#revisao" ${cur === 'review' ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>Revisão</span>${due ? `<b class="badge">${due}</b>` : ''}</a>
+    <a href="#progresso" ${cur === 'stats' ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Progresso</span></a>`;
+  document.body.classList.toggle('in-lesson', !!ui.ls || (view.name === 'ch' && view.tab === 'licao'));
 }
 function helpSlot() { return ui.showHelp ? audioHelpHTML() : ''; }
 
@@ -914,16 +954,25 @@ function renderHome() {
   const pct = Math.round(steps / (chs.length * STEPS.length) * 100);
   const nx = nextChapter(ui.lvl);
   const started = steps > 0;
-  app.innerHTML = `${helpSlot()}${reviewBanner()}
-  <section class="hero">
-    <div>
-      <div class="eyebrow">Nível ${esc(meta.name)} · ${esc(meta.title)} · ${chs.length} capítulos</div>
-      <h1>${started ? 'Continue de onde <em>parou</em>' : 'Polonês sem <em>pressa</em>'}</h1>
-      <p>${started ? `Próximo: capítulo ${nx.n}, <b>${esc(nx.pl)}</b> (${esc(nx.pt)}).` : 'Os temas do Busuu, com vocabulário completo, gramática explicada, diálogos com áudio, exercícios, uma redação corrigida pela IA no fim de cada capítulo e uma parada por uma cidade polonesa entre eles.'}</p>
-      <a class="btn accent" href="#${ui.lvl}-${nx.n}${(store.get(chId(ui.lvl, nx.n)).vb || 0) < batchesOf(ui.lvl, nx).length ? '-licao' : ''}">${started ? 'Continuar' : 'Começar pelo capítulo 1'} →</a>
+  const hr = new Date().getHours(), hi = hr < 12 ? 'Bom dia' : hr < 19 ? 'Boa tarde' : 'Boa noite';
+  const nb = batchesOf(ui.lvl, nx).length, vb = Math.min(store.get(chId(ui.lvl, nx.n)).vb || 0, nb), due = srsDueKeys().length;
+  const nextHref = `#${ui.lvl}-${nx.n}${vb < nb ? '-licao' : ''}`;
+  const bars = [14, 26, 38, 22, 44, 30, 18, 34, 24, 40, 16, 28, 20, 36, 12, 26, 32, 18];
+  const on = Math.round(bars.length * (nb ? vb / nb : 0));
+  app.innerHTML = `${helpSlot()}
+  <section class="today">
+    <div class="hi">${hi}</div>
+    <h1>Hoje: <i lang="pl">${esc(nx.pl)}</i></h1>
+    <div class="todaycard">
+      <div class="row"><span>${esc(meta.name)} · Capítulo ${nx.n} · ${esc(nx.pt)}</span><span class="num">${vb < nb ? `lição ${vb + 1} de ${nb}` : 'lições feitas'}</span></div>
+      <div class="wave" aria-hidden="true">${bars.map((h, i) => `<i class="${i < on ? 'on' : ''}" style="height:${h}px"></i>`).join('')}</div>
+      <a class="btn accent" href="${nextHref}">${started ? 'Continuar' : 'Começar'} →</a>
     </div>
-    <div class="bigglyph" aria-hidden="true">${esc(nx.gl[0])}<small><b>${esc(nx.gl[1])}</b></small></div>
-    <div class="meter"><div class="bar"><i style="width:${pct}%"></i></div><span class="num">${done}/${chs.length} capítulos · ${pct}%</span></div>
+    <div class="minis">
+      <a href="#revisao"><b>${due ? due : 'Revisar'}</b><span>${due ? `palavra${due > 1 ? 's' : ''} para revisar` : 'nada pendente hoje'}</span></a>
+      <a href="#${ui.lvl}-${nx.n}-dialogo"><b>Ouvir</b><span>diálogo do capítulo</span></a>
+    </div>
+    <div class="meter" style="margin-top:18px"><div class="bar"><i style="width:${pct}%"></i></div><span class="num">${done}/${chs.length} capítulos · ${pct}%</span></div>
   </section>
   <div class="section-h"><h2>Capítulos e paradas</h2><span class="eyebrow">5 etapas cada</span></div>
   <ol class="chapters">
@@ -1897,10 +1946,10 @@ const micBtn = (target, label) => voice.available() ? `<button class="mic" type=
 /* Tarefa de fala: mostra o português, a pessoa fala em polonês e o app corrige */
 const falaItem = (w, sentence) => sentence ? { k: 'fala', w, sent: true, pt: sentence[1], ans: [plainEx(sentence[0]).replace(/[?!.]$/, '')] } : { k: 'fala', w, pt: w.pt, ans: w.pl.split(' / ').map(s => speakable(s).replace(/[?!.]$/, '')) };
 function falaBody(t, st, ctx) {
-  const mic = micBtn('fala:' + ctx, 'Falar em polonês');
+  const mic = micBtn('fala:' + ctx, 'Falar em polonês').replace('class="mic"', 'class="mic big"');
   return `<div class="${ctx === 'ls' ? 'lsword sm' : 'term'}">${esc(t.pt)}</div>
     <p class="meta">${t.sent ? 'Diga a frase inteira em polonês.' : 'Diga a palavra em polonês.'} Toque no microfone, fale e espere a correção.</p>
-    ${st ? `<div class="micres ${st.res === 'right' ? 'ok' : st.res === 'close' ? 'close' : 'bad'}"><span>Ouvi: „${esc(st.v || '')}”</span></div>` : `<div class="bar-actions" style="justify-content:center">${mic || '<p class="meta">O microfone não está disponível nesta tela.</p>'}<button class="btn ghost sm" type="button" data-act="${ctx}fskip">Não posso falar agora</button></div>`}`;
+    ${st ? `<div class="micres ${st.res === 'right' ? 'ok' : st.res === 'close' ? 'close' : 'bad'}"><span>Ouvi: „${esc(st.v || '')}”</span></div>` : `<div class="falamic">${mic || '<p class="meta">O microfone não está disponível nesta tela.</p>'}<button class="btn ghost sm" type="button" data-act="${ctx}fskip">Não posso falar agora</button></div>`}`;
 }
 /* Aceita sinônimos: outras palavras do curso com a mesma tradução ("oi" = hej ou cześć) */
 function falaAnswers(t) {
