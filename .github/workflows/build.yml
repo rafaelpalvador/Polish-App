@@ -25,7 +25,7 @@ jobs:
       - name: Montar www
         run: |
           mkdir www
-          cp index.html www/
+          cp index.html icon.svg www/
           cp -r data www/data
       - name: Criar projeto Android
         run: |
@@ -33,6 +33,9 @@ jobs:
           npx cap sync android
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>\n    <application#' $M
+          for d in branding/android/mipmap-*; do cp $d/*.png android/app/src/main/res/$(basename $d)/; done
+          BGF=android/app/src/main/res/values/ic_launcher_background.xml
+          if [ -f $BGF ]; then sed -i 's#<color name="ic_launcher_background">[^<]*</color>#<color name="ic_launcher_background">\#1B2130</color>#' $BGF; else printf '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_launcher_background">#1B2130</color></resources>\n' > $BGF; fi
           G=android/app/build.gradle
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}0/; s/versionName \"1.0\"/versionName \"2.${{ github.run_number }}\"/" $G
       - name: Compilar
@@ -65,7 +68,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p desktop/app
-          cp index.html desktop/app/
+          cp index.html icon.svg branding/icon-512.png desktop/app/
           cp -r data desktop/app/data
       - name: Instalar Electron
         working-directory: desktop

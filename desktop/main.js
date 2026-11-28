@@ -7,7 +7,7 @@ app.commandLine.appendSwitch('enable-speech-dispatcher');
 function createWindow() {
   const win = new BrowserWindow({
     width: 1100, height: 840, minWidth: 380, minHeight: 500,
-    title: 'Polski, powoli', autoHideMenuBar: true, backgroundColor: '#15161a',
+    title: 'Polski, powoli', autoHideMenuBar: true, backgroundColor: '#12161f', icon: path.join(__dirname, 'app', 'icon-512.png'),
     webPreferences: { contextIsolation: true, sandbox: true },
   });
   win.loadFile(path.join(__dirname, 'app', 'index.html'));

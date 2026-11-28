@@ -15,6 +15,7 @@
     "appId": "br.polski.powoli",
     "productName": "Polski powoli",
     "artifactName": "polski-powoli-${version}-${arch}.${ext}",
+    "directories": { "buildResources": "build" },
     "files": ["main.js", "app/**/*"],
     "linux": { "target": ["AppImage", "deb"], "category": "Education", "maintainer": "Rafael Palvador" },
     "win": { "target": [{ "target": "nsis", "arch": ["x64"] }] },
