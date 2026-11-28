@@ -5,3 +5,4 @@ desktop/node_modules/
 desktop/app/
 desktop/dist/
 /audio/
+__pycache__/
