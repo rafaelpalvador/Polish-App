@@ -618,6 +618,7 @@ window.COURSE = {
 <script src="data/banco-mais2.js"></script>
 <script src="data/banco-mais3.js"></script>
 <script src="data/banco-mais4.js"></script>
+<script src="audio/index.js" onerror="void 0"></script>
 <script src="data/exemplos-a1-1.js"></script>
 <script src="data/exemplos-a1-2.js"></script>
 <script src="data/gramatica-simples-a1.js"></script>
@@ -806,6 +807,7 @@ function setSync(t) { document.getElementById('syncnote').textContent = t; }
 /* ---------- Áudio: voz do Claude, ou voz polonesa do aparelho ---------- */
 /* ---------- Vozes mais naturais: Gemini (online, guardada no aparelho) ou Piper (offline, baixada uma vez) ---------- */
 const XV_OPTS = {
+  builtin: { label: 'Vozes do app (Gosia e Darkman)', short: 'Voz do app' },
   device: { label: 'Voz do aparelho', short: 'Voz do aparelho' },
   'gemini:Kore': { label: 'Gemini · feminina (Kore)', short: 'Voz Gemini', gem: 'Kore' },
   'gemini:Charon': { label: 'Gemini · masculina (Charon)', short: 'Voz Gemini', gem: 'Charon' },
@@ -815,9 +817,18 @@ const XV_OPTS = {
 };
 const xv = {
   K: 'polski-voice-engine', cur: null, lib: null, failed: false, status: '',
-  engine() { try { const v = localStorage.getItem(this.K) || 'device'; return XV_OPTS[v] ? v : 'device'; } catch (e) { return 'device'; } },
+  hasBuiltin() { return !!(window.AUDIO_INDEX && Object.keys(window.AUDIO_INDEX).length); },
+  builtinFile(t) { const I = window.AUDIO_INDEX || {}; return I[t] || I[t.replace(/[?!.]$/, '')] || null; },
+  engine() { const d = this.hasBuiltin() ? 'builtin' : 'device'; try { const v = localStorage.getItem(this.K) || d; return XV_OPTS[v] && !(v === 'builtin' && !this.hasBuiltin()) ? v : d; } catch (e) { return d; } },
   set(v) { try { localStorage.setItem(this.K, v); } catch (e) {} this.failed = false; audio.update(); },
   on() { const e = this.engine(); return e !== 'device' && !(XV_OPTS[e].gem && !gem.key()); },
+  async playSrc(src, onEnd) {
+    this.stop();
+    const a = this.cur = new Audio(src);
+    a.preservesPitch = true; a.playbackRate = Math.max(0.5, audio.rate);
+    await new Promise((ok, bad) => { a.onended = () => { ok(); }; a.onerror = () => bad(new Error('arquivo')); a.play().catch(bad); });
+    onEnd && onEnd();
+  },
   idb() {
     if (this._db) return this._db;
     return (this._db = new Promise((ok, bad) => { const r = indexedDB.open('polski-audio', 1); r.onupgradeneeded = () => r.result.createObjectStore('clips'); r.onsuccess = () => ok(r.result); r.onerror = () => bad(r.error); }));
@@ -883,6 +894,7 @@ function voicePickHTML() {
   const btn = v => `<button type="button" class="vopt" data-act="xvset" data-v="${v}" aria-pressed="${cur === v}">${esc(XV_OPTS[v].label)}</button>`;
   return `<h4>Escolher a voz</h4>
   <p>A voz do aparelho é grátis e funciona sem internet, mas soa mais robótica. Estas soam mais naturais:</p>
+  ${xv.hasBuiltin() ? `<div class="vgroup"><b>Do app</b> <span class="wc">vozes naturais já incluídas no app: Gosia (feminina) e, nos diálogos, Darkman para os personagens homens. Funcionam sem internet. Frases fora do curso usam a voz do aparelho.</span>${btn('builtin')}</div>` : ''}
   <div class="vgroup"><b>Do aparelho</b>${btn('device')}</div>
   <div class="vgroup"><b>Gemini</b> <span class="wc">a mais natural. Usa a chave do Gemini da aba Câmera${gem.key() ? '' : ' (ainda não configurada)'}. Cada frase é gerada uma vez e fica guardada no aparelho, então depois funciona sem internet.</span>${btn('gemini:Kore')}${btn('gemini:Charon')}</div>
   <div class="vgroup"><b>Piper</b> <span class="wc">grátis e 100% offline depois de baixar (cerca de 60 MB por voz, uma vez só).</span>${btn('piper:pl_PL-gosia-medium')}${btn('piper:pl_PL-darkman-medium')}${btn('piper:pl_PL-mc_speech-medium')}</div>
@@ -915,7 +927,8 @@ const audio = {
   async say(text, onEnd) {
     text = speakable(text); if (!text) { onEnd && onEnd(); return; }
     store.log(1);
-    if (xv.on() && !xv.failed) { try { await xv.say(text, onEnd); return; } catch (e) { xv.fail(e); } }
+    if (xv.engine() === 'builtin' || !xv.on()) { const f = xv.builtinFile(text); if (f && xv.engine() === 'builtin') { try { await xv.playSrc('audio/' + f, onEnd); return; } catch (e) {} } }
+    else if (xv.on() && !xv.failed) { try { await xv.say(text, onEnd); return; } catch (e) { xv.fail(e); } }
     if (this.tts) {
       try { await this.tts.speak(text, { language: 'pl', rate: this.rate }); onEnd && onEnd(); return; }
       catch (e) {
