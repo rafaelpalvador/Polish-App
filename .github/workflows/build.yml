@@ -77,7 +77,7 @@ jobs:
       - name: Montar www
         run: |
           mkdir www
-          cp -r audio www/audio
+          if [ -d audio ]; then cp -r audio www/audio; fi
           cp index.html icon.svg www/
           cp -r data www/data
       - name: Criar projeto Android
