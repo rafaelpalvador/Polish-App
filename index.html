@@ -331,6 +331,17 @@ details.busuu ol { margin: 6px 0 0; padding-left: 20px; }
 .vgroup .wc { flex-basis: 100%; margin-top: -4px; }
 .vopt { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
 .vopt[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tw { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; cursor: pointer; border-radius: 4px; text-decoration: underline dotted color-mix(in srgb, var(--muted) 45%, transparent); text-underline-offset: 3px; }
+.tw:hover, .tw:focus-visible { background: var(--accent-soft); text-decoration-color: var(--accent); outline: none; }
+#wpop { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(460px, calc(100vw - 24px)); z-index: 60; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 22px; padding: 16px 18px; box-shadow: 0 14px 40px rgba(0, 0, 0, .25); }
+#wpop .wtop { display: flex; align-items: center; gap: 10px; }
+#wpop .ww { font-family: var(--display); font-weight: 800; font-size: 28px; flex: 1; }
+#wpop .wx { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 22px; cursor: pointer; }
+#wpop .wbody, #wpop .wgem { margin-top: 8px; }
+#wpop .wl { display: flex; align-items: center; gap: 6px; font-size: 18px; }
+#wpop .wpt { font-size: 17px; margin-top: 2px; }
+#wpop .wact { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+@media (max-width: 720px) { #wpop { bottom: calc(84px + env(safe-area-inset-bottom)); } }
 .linkbtn { background: none; border: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
 .audiochip { align-self: center; border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 4px 10px; font-size: 12.5px; color: var(--muted); white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
 .audiochip i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); display: inline-block; }
@@ -618,7 +629,8 @@ window.COURSE = {
 <script src="data/banco-mais2.js"></script>
 <script src="data/banco-mais3.js"></script>
 <script src="data/banco-mais4.js"></script>
-<script src="audio/index.js" onerror="void 0"></script>
+<script>/* áudios embutidos: só existem no APK e no app de computador */ if (location.protocol === "file:" || location.hostname === "localhost") { const s = document.createElement("script"); s.src = "audio/index.js"; s.onload = () => window.__audioReady && window.__audioReady(); document.head.appendChild(s); }</script>
+<script src="data/palavras-funcao.js"></script>
 <script src="data/exemplos-a1-1.js"></script>
 <script src="data/exemplos-a1-2.js"></script>
 <script src="data/gramatica-simples-a1.js"></script>
@@ -1026,6 +1038,107 @@ function route() {
 window.addEventListener('hashchange', route);
 
 /* ---------- Render ---------- */
+
+/* ---------- Toque numa palavra de qualquer frase em polonês: ouvir e ver o que significa ---------- */
+const TW_RE = /\p{L}+(?:-\p{L}+)*/gu;
+const twSkip = el => !!el.closest('button, a, label, option, select, textarea, input, [contenteditable], .flash, .tw, #wpop, .no-tap');
+function wrapTapWords(root) {
+  for (const el of root.querySelectorAll('[lang="pl"]:not([data-tw])')) {
+    el.setAttribute('data-tw', '1');
+    if (twSkip(el) || (el.textContent.match(TW_RE) || []).length < 2) continue;
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [];
+    while (walk.nextNode()) if (walk.currentNode.nodeValue.trim() && !twSkip(walk.currentNode.parentElement)) nodes.push(walk.currentNode);
+    for (const n of nodes) {
+      const t = n.nodeValue, frag = document.createDocumentFragment(); let last = 0;
+      for (const m of t.matchAll(TW_RE)) {
+        if (m.index > last) frag.appendChild(document.createTextNode(t.slice(last, m.index)));
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'tw'; b.textContent = m[0]; b.dataset.w = m[0];
+        frag.appendChild(b); last = m.index + m[0].length;
+      }
+      if (last < t.length) frag.appendChild(document.createTextNode(t.slice(last)));
+      n.parentNode.replaceChild(frag, n);
+    }
+  }
+}
+let twDict = null;
+function twBuild() {
+  twDict = [];
+  const seen = new Set();
+  const addW = (pl, pt, note, lvl) => { for (const f of String(pl).split(' / ')) { const k = speakable(f).replace(/[?!.,]$/, '').toLowerCase(); if (!k || k.includes(' ') || seen.has(k)) continue; seen.add(k); twDict.push({ k, pl: f, pt, note, lvl }); } };
+  for (const w of wordIndex().values()) addW(w.pl, w.pt, w.note, w.lvl);
+  for (const x of mineList()) addW(x.pl, x.pt, x.note, x.lvl);
+  // expressões de várias palavras também ajudam (ex.: "dzień dobry" ao tocar em "dobry")
+  twDict.multi = [...wordIndex().values()].filter(w => speakable(w.pl).includes(' ')).map(w => ({ k: speakable(w.pl.split(' / ')[0]).replace(/[?!.,]$/, '').toLowerCase(), pl: w.pl.split(' / ')[0], pt: w.pt }));
+}
+function twLookup(word) {
+  if (!twDict) twBuild();
+  const t = word.toLowerCase();
+  const F = (window.TW_FORMS || {})[t];
+  if (F) return { e: { pl: F[0], pt: F[1], note: '' }, exact: F[0].toLowerCase() === t, form: F[2] };
+  const exact = twDict.find(e => e.k === t);
+  if (exact) return { e: exact, exact: true };
+  let best = null, bestCp = 0;
+  for (const e of twDict) {
+    const a = e.k; let cp = 0; const n = Math.min(a.length, t.length);
+    while (cp < n && a[cp] === t[cp]) cp++;
+    const short = Math.max(a.length, t.length) <= 4;
+    if (short ? cp < Math.max(a.length, t.length) - 1 : (cp < 4 || cp < a.length - 3 || cp < t.length - 3)) continue;
+    if (cp > bestCp || (cp === bestCp && best && Math.abs(a.length - t.length) < Math.abs(best.k.length - t.length))) { best = e; bestCp = cp; }
+  }
+  return best ? { e: best, exact: false } : null;
+}
+const twCache = (() => { try { return JSON.parse(localStorage.getItem('polski-wordcache') || '{}'); } catch (e) { return {}; } })();
+async function twAskGemini(word, sentence) {
+  const k = word.toLowerCase() + '|' + sentence;
+  if (twCache[k]) return twCache[k];
+  const body = { contents: [{ role: 'user', parts: [{ text: `Frase em polonês: "${sentence}". Palavra tocada: "${word}". Responda para um brasileiro que aprende polonês: "lema" = forma de dicionário (infinitivo ou nominativo singular); "pt" = o que a palavra significa NESTA frase, em português do Brasil; "forma" = explicação curta e simples da forma (ex.: "1ª pessoa do singular: eu moro", "plural", "genitivo depois de nie ma"). Seja breve.` }] }],
+    generationConfig: { temperature: 0.1, responseMimeType: 'application/json', responseSchema: { type: 'OBJECT', properties: { lema: { type: 'STRING' }, pt: { type: 'STRING' }, forma: { type: 'STRING' } }, required: ['lema', 'pt'] } } };
+  const j = await gem.call(gem.model(), body);
+  const txt = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
+  const r = JSON.parse(txt); twCache[k] = r;
+  try { localStorage.setItem('polski-wordcache', JSON.stringify(twCache)); } catch (e) {}
+  return r;
+}
+function twClose() { const p = document.getElementById('wpop'); if (p) p.remove(); }
+function twOpen(btn) {
+  twClose();
+  const word = btn.dataset.w, sentenceEl = btn.closest('[lang="pl"]'), sentence = sentenceEl ? sentenceEl.textContent.replace(/\s+/g, ' ').trim() : word;
+  const r = twLookup(word), lvl = view.lvl || ui.lvl;
+  const pop = document.createElement('div'); pop.id = 'wpop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Palavra ' + word);
+  const meaning = r ? `${r.exact ? '' : `<div class="wc">${r.form !== undefined ? 'forma de' : 'parece ser uma forma de'}</div>`}<div class="wl"><b lang="pl">${esc(r.e.pl)}</b>${r.e.note ? ` <span class="g">${esc(r.e.note)}</span>` : ''} ${r.exact ? '' : sayBtn(firstForm(r.e.pl), r.e.pl, true)}</div><div class="wpt">${esc(r.e.pt)}</div>${r.form ? `<div class="wc">${esc(r.form)}</div>` : ''}` : `<div class="wc">Essa palavra ainda não está no seu vocabulário.</div>`;
+  pop.innerHTML = `<div class="wtop"><span class="ww" lang="pl">${esc(word)}</span>${sayBtn(word, word)}<button class="wx" type="button" aria-label="Fechar">×</button></div>
+    <div class="wbody">${meaning}</div>
+    <div class="wgem"></div>
+    <div class="wact">${gem.key() ? `<button class="btn sm ghost" type="button" data-twask>${r && r.exact ? 'Explicar a forma (Gemini)' : 'Perguntar ao Gemini'}</button>` : ''}<button class="btn sm" type="button" data-twadd>Adicionar às minhas palavras</button></div>`;
+  document.body.appendChild(pop);
+  audio.say(word);
+  pop.querySelector('.wx').onclick = twClose;
+  const askBtn = pop.querySelector('[data-twask]'), out = pop.querySelector('.wgem');
+  let gemRes = null;
+  if (askBtn) askBtn.onclick = async () => {
+    askBtn.disabled = true; out.textContent = 'Perguntando ao Gemini…';
+    try { gemRes = await twAskGemini(word, sentence); out.innerHTML = `<div class="wl"><b lang="pl">${esc(gemRes.lema || word)}</b> ${sayBtn(gemRes.lema || word, gemRes.lema || word, true)}</div><div class="wpt">${esc(gemRes.pt)}</div>${gemRes.forma ? `<div class="wc">${esc(gemRes.forma)}</div>` : ''}`; askBtn.remove(); }
+    catch (e) { out.textContent = e.status === 429 ? 'Limite do Gemini por agora. Tente daqui a pouco.' : 'Não consegui perguntar agora (precisa de internet).'; askBtn.disabled = false; }
+  };
+  pop.querySelector('[data-twadd]').onclick = () => {
+    const pl = gemRes ? (gemRes.lema || word) : r ? r.e.pl : word, pt = gemRes ? gemRes.pt : r ? r.e.pt : '';
+    if (!pt) { toast(gem.key() ? 'Toque em "Perguntar ao Gemini" para ter o significado antes de adicionar.' : 'Ainda não sei o significado desta palavra.'); return; }
+    const k = wkey(lvl, pl);
+    if (!wordIndex().has(k) && !mineList().some(x => x.lvl === lvl && x.pl.toLowerCase() === pl.toLowerCase())) mineList().unshift({ lvl, pl, pt, note: (r && r.e.note) || '', ex: [sentence, ''], src: sentence.slice(0, 60), at: new Date().toISOString() });
+    const sr = srs(); if (!sr[k]) sr[k] = { b: 0, d: today() };
+    mineRegister(); twDict = null; store.save();
+    toast(`„${pl}” foi para as suas palavras e para a Revisão de hoje.`); twClose();
+  };
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.tw');
+  if (b) { e.preventDefault(); e.stopPropagation(); twOpen(b); return; }
+  const pop = document.getElementById('wpop');
+  if (pop && !pop.contains(e.target)) twClose();
+}, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') twClose(); });
+new MutationObserver(() => { clearTimeout(wrapTapWords.t); wrapTapWords.t = setTimeout(() => wrapTapWords(document.getElementById('app') || document.body), 30); }).observe(document.getElementById('app') || document.body, { childList: true, subtree: true });
+
 function render() {
   renderNav();
   if (view.name === 'ch') renderChapter();
@@ -2197,6 +2310,7 @@ Para cada item: "pl" na forma de dicionário (substantivo no nominativo singular
   },
 };
 function mineRegister() {
+  twDict = null;
   for (const x of mineList()) if (x.ex && x.ex[0]) { const m = (COURSE.moreEx[x.lvl] = COURSE.moreEx[x.lvl] || {}); const have = m[x.pl] || []; if (!have.some(e => e[0] === x.ex[0])) m[x.pl] = have.concat([x.ex]); }
   wordIdx = null; corpus = null; for (const k in exCacheLocal) delete exCacheLocal[k];
 }
@@ -2502,6 +2616,7 @@ store.init();
 route();
 audio.init();
 setSync('Progresso salvo neste navegador.');
+window.__audioReady = () => { try { audio.update(); } catch (e) {} };
 mineRegister();
 gsync.init();
 window.__more = moreExamples; window.__vr = voiceResult;
