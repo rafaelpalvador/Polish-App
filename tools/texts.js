@@ -33,6 +33,14 @@ for (const lvl of Object.keys(COURSE.levels)) {
 }
 for (const lvl in COURSE.moreEx) for (const k in COURSE.moreEx[lvl]) for (const e of COURSE.moreEx[lvl][k]) add(plainEx(e[0]));
 add('Dzień dobry! Jak się masz?');
+// Cada palavra solta de todas as frases (para quando você toca numa palavra), em minúsculas
+const sentences = [...out.keys()];
+for (const t of sentences) for (const m of t.matchAll(/\p{L}+(?:-\p{L}+)*/gu)) {
+  const w = m[0].toLowerCase();
+  if (w.length === 1 && !/[aeiouyąęó]/.test(w)) continue; // "w", "z" sozinhos soam como nome de letra
+  if (!out.has(w)) out.set(w, 'gosia');
+}
+for (const [f, v] of Object.entries(window.TW_FORMS || {})) { if (!out.has(f)) out.set(f, 'gosia'); const l = String(v[0]).toLowerCase(); if (!out.has(l)) out.set(l, 'gosia'); }
 const list = [...out].map(([k, v]) => ({ k, v }));
 process.stdout.write(JSON.stringify(list));
 process.stderr.write(`frases: ${list.length} (darkman: ${list.filter(x => x.v === 'darkman').length}), caracteres: ${list.reduce((a, x) => a + x.k.length, 0)}\n`);

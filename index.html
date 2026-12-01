@@ -830,7 +830,7 @@ const XV_OPTS = {
 const xv = {
   K: 'polski-voice-engine', cur: null, lib: null, failed: false, status: '',
   hasBuiltin() { return !!(window.AUDIO_INDEX && Object.keys(window.AUDIO_INDEX).length); },
-  builtinFile(t) { const I = window.AUDIO_INDEX || {}; return I[t] || I[t.replace(/[?!.]$/, '')] || null; },
+  builtinFile(t) { const I = window.AUDIO_INDEX || {}; const u = t.replace(/[?!.]$/, ''); return I[t] || I[u] || I[t.toLowerCase()] || I[u.toLowerCase()] || null; },
   engine() { const d = this.hasBuiltin() ? 'builtin' : 'device'; try { const v = localStorage.getItem(this.K) || d; return XV_OPTS[v] && !(v === 'builtin' && !this.hasBuiltin()) ? v : d; } catch (e) { return d; } },
   set(v) { try { localStorage.setItem(this.K, v); } catch (e) {} this.failed = false; audio.update(); },
   on() { const e = this.engine(); return e !== 'device' && !(XV_OPTS[e].gem && !gem.key()); },
