@@ -342,6 +342,16 @@ details.busuu ol { margin: 6px 0 0; padding-left: 20px; }
 #wpop .wpt { font-size: 17px; margin-top: 2px; }
 #wpop .wact { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 @media (max-width: 720px) { #wpop { bottom: calc(84px + env(safe-area-inset-bottom)); } }
+.fbtr { margin-top: 6px; font-size: 15px; }
+.memstack { display: flex; height: 18px; border-radius: 9px; overflow: hidden; gap: 2px; margin: 6px 0 12px; background: var(--line); }
+.memlist { display: grid; gap: 8px; margin-bottom: 12px; }
+.memrow { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; }
+.memrow small { color: var(--muted); }
+.memrow .v { margin-left: auto; font-weight: 800; font-size: 20px; white-space: nowrap; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; flex: none; vertical-align: -1px; }
+.next7 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.next7 div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 4px; text-align: center; }
+.next7 b { display: block; font-size: 18px; } .next7 span { font-size: 11px; color: var(--muted); }
 .linkbtn { background: none; border: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
 .audiochip { align-self: center; border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 4px 10px; font-size: 12.5px; color: var(--muted); white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
 .audiochip i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); display: inline-block; }
@@ -724,6 +734,7 @@ function mergeProgress(a, b) {
   }
   for (const k of new Set([...Object.keys(a.known), ...Object.keys(b.known)])) out.known[k] = Math.max(a.known[k] || 0, b.known[k] || 0);
   for (const k of new Set([...Object.keys(a.days), ...Object.keys(b.days)])) out.days[k] = Math.max(a.days[k] || 0, b.days[k] || 0);
+  out.rl = {}; for (const k of new Set([...Object.keys(a.rl || {}), ...Object.keys(b.rl || {})])) { const x = (a.rl || {})[k] || [0, 0], y = (b.rl || {})[k] || [0, 0]; out.rl[k] = [Math.max(x[0], y[0]), Math.max(x[1], y[1])]; }
   out.stops = Object.assign({}, a.stops, b.stops);
   for (const k of new Set([...Object.keys(a.srs), ...Object.keys(b.srs)])) { const x = a.srs[k], y = b.srs[k]; out.srs[k] = !x ? y : !y ? x : (x.d > y.d || (x.d === y.d && x.b >= y.b) ? x : y); }
   const ms = new Map(); for (const x of [...(a.mine || []), ...(b.mine || [])]) { const k = x.lvl + '|' + String(x.pl).toLowerCase(); if (!ms.has(k) || (x.at || '') > (ms.get(k).at || '')) ms.set(k, x); } out.mine = [...ms.values()].sort((p, q) => (p.at || '') < (q.at || '') ? 1 : -1);
@@ -1587,10 +1598,11 @@ function feedbackHTML(t, st) {
   const ans = taskAnswer(t);
   const ex = t.w && t.w.ex ? t.w.ex : null;
   const full = t.k === 'fill' ? (t.f[0].replace('___', t.f[1])).replace(/\(.*?\)/g, '') : t.k === 'cloze' ? t.a + t.ans + t.b : null;
+  const trl = t.w && t.k !== 'mean' && t.k !== 'match' && !t.sent ? `<div class="fbtr"><b lang="pl">${esc(firstForm(t.w.pl))}</b> = ${esc(t.w.pt)}</div>` : t.sent && t.pt ? `<div class="fbtr">${esc(t.pt)}</div>` : '';
   if (t.k === 'fala') return `<div class="fb ${st.res}">${st.res === 'right' ? 'Certo! Pronúncia entendida.' : st.res === 'close' ? 'Quase! Deu para entender, mas ouça e repita: <b>' + esc(ans) + '</b>.' : 'Não foi dessa vez. O certo é <b>' + esc(ans) + '</b>.'} ${sayBtn(ans, 'a resposta', true)}</div>
-    <div class="bar-actions" style="margin-top:10px"><button class="btn sm" type="button" data-act="psnext" id="psnext">Continuar →</button></div>`;
+    ${trl}<div class="bar-actions" style="margin-top:10px"><button class="btn sm" type="button" data-act="psnext" id="psnext">Continuar →</button></div>`;
   return `<div class="fb ${st.res}">${st.res === 'right' ? 'Certo!' : st.res === 'close' ? 'Quase: confira os acentos. A forma certa é <b>' + esc(ans) + '</b>.' : t.k === 'match' ? 'Feito, com ' + st.miss + ' erro(s).' : 'A resposta é <b>' + esc(ans) + '</b>.'}
-    ${full ? sayBtn(full, 'a frase', true) : t.k === 'match' ? '' : sayBtn(ans, 'a resposta', true)}</div>
+    ${full ? sayBtn(full, 'a frase', true) : t.k === 'match' ? '' : sayBtn(ans, 'a resposta', true)}${trl}</div>
     ${ex && t.k !== 'cloze' && t.k !== 'dict' ? `<div class="example small"><div class="exl" lang="pl">${markHTML(ex[0])} ${sayBtn(plainEx(ex[0]), 'o exemplo', true)}</div><div class="ext">${esc(ex[1])}</div></div>` : ''}
     <div class="bar-actions" style="margin-top:10px"><button class="btn sm" type="button" data-act="psnext" id="psnext">Continuar →</button></div>`;
 }
@@ -1831,6 +1843,44 @@ function gradesSVG() {
     <text class="axis" x="${pts[pts.length - 1][0]}" y="${pts[pts.length - 1][1] - 10}" text-anchor="end">${g[g.length - 1].n}</text>
   </svg>`;
 }
+
+/* Memória: em que estágio cada palavra está, pela revisão espaçada */
+const MEM_STAGES = [
+  { id: 'nova', name: 'Aprendendo', desc: 'volta amanhã', boxes: [0, 1], color: 'var(--line)' },
+  { id: 'curta', name: 'Memória curta', desc: 'revisão a cada 2 a 4 dias', boxes: [2, 3], color: 'color-mix(in srgb, var(--accent) 45%, var(--surface))' },
+  { id: 'media', name: 'Memória média', desc: 'a cada 1 a 2 semanas', boxes: [4, 5], color: 'var(--accent)' },
+  { id: 'longa', name: 'Memória longa', desc: 'a cada mês', boxes: [6], color: 'color-mix(in srgb, var(--good) 60%, var(--surface))' },
+  { id: 'firme', name: 'Consolidada', desc: 'a cada 2 meses', boxes: [7], color: 'var(--good)' },
+];
+function memoryHTML() {
+  const all = Object.entries(srs()).filter(([k]) => wordIndex().has(k));
+  const total = all.length;
+  const cnt = MEM_STAGES.map(st => all.filter(([, e]) => st.boxes.includes(e.b)).length);
+  const rl = store.data.rl || {}, t = today();
+  const days = n => Array.from({ length: n }, (_, i) => dayPlus(i - n + 1));
+  const sum = ds => ds.reduce((a, d) => { const r = rl[d] || [0, 0]; return [a[0] + r[0], a[1] + r[1]]; }, [0, 0]);
+  const hoje = rl[t] || [0, 0], m30 = sum(days(30)), tot = Object.values(rl).reduce((a, r) => [a[0] + r[0], a[1] + r[1]], [0, 0]);
+  const rate = m30[0] + m30[1] ? Math.round(m30[0] / (m30[0] + m30[1]) * 100) : null;
+  const next7 = Array.from({ length: 7 }, (_, i) => ({ d: dayPlus(i + 1), n: srsCountOn(dayPlus(i + 1)) }));
+  const wd = d => ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][new Date(d + 'T12:00:00').getDay()];
+  const d14 = days(14), mx = Math.max(1, ...d14.map(d => { const r = rl[d] || [0, 0]; return r[0] + r[1]; }));
+  const bars = d14.map((d, i) => { const r = rl[d] || [0, 0], h1 = Math.round(r[0] / mx * 90), h2 = Math.round(r[1] / mx * 90), x = 10 + i * 24;
+    return `<g><rect x="${x}" y="${100 - h1}" width="16" height="${h1}" rx="3" fill="var(--good)"><title>${d}: lembrou ${r[0]}</title></rect><rect x="${x}" y="${100 - h1 - h2}" width="16" height="${h2}" rx="3" fill="var(--accent)"><title>${d}: esqueceu ${r[1]}</title></rect><text x="${x + 8}" y="116" text-anchor="middle" font-size="9" fill="var(--muted)">${d.slice(8)}</text></g>`; }).join('');
+  return `<div class="section-h"><h2>Sua memória</h2></div>
+  <p class="statnote" style="margin-top:0">Cada acerto na Revisão empurra a palavra para mais longe (1, 2, 4, 7, 15, 30 e 60 dias). Errou, ela volta para amanhã. Assim dá para ver quanto já passou da memória curta para a longa.</p>
+  ${total ? `<div class="memstack" role="img" aria-label="Distribuição das palavras por estágio de memória">${MEM_STAGES.map((st, i) => cnt[i] ? `<i style="flex:${cnt[i]};background:${st.color}"></i>` : '').join('')}</div>
+  <div class="memlist">${MEM_STAGES.map((st, i) => `<div class="memrow"><span class="dot" style="background:${st.color}"></span><span><b>${st.name}</b><br><small>${st.desc}</small></span><span class="v">${cnt[i]}<small> · ${Math.round(cnt[i] / total * 100)}%</small></span></div>`).join('')}</div>` : '<p class="statnote">Ainda não há palavras na revisão espaçada. Elas entram quando você aprende as palavras nas lições.</p>'}
+  <div class="tiles">
+    <div class="tile"><b>${hoje[0]}</b><span>palavras lembradas hoje${hoje[1] ? ` · ${hoje[1]} esquecidas` : ''}</span></div>
+    <div class="tile"><b>${rate === null ? '–' : rate + '%'}</b><span>lembradas nas revisões dos últimos 30 dias</span></div>
+    <div class="tile"><b>${tot[0]}</b><span>vezes que você lembrou uma palavra${tot[1] ? ` · ${tot[1]} esqueceu` : ''}</span></div>
+    <div class="tile"><b>${cnt[3] + cnt[4]}</b><span>palavras na memória longa</span></div>
+  </div>
+  <div class="section-h"><h2>Lembrou × esqueceu (14 dias)</h2></div>
+  <div class="chartbox"><svg viewBox="0 0 346 122" role="img" aria-label="Revisões por dia: verde lembrou, vermelho esqueceu" style="width:100%;height:auto">${bars}</svg><p class="statnote" style="margin:6px 0 0"><span class="dot" style="background:var(--good)"></span> lembrou &nbsp; <span class="dot" style="background:var(--accent)"></span> esqueceu</p></div>
+  <div class="section-h"><h2>Próximas revisões</h2></div>
+  <div class="next7">${next7.map(x => `<div><b>${x.n}</b><span>${wd(x.d)}<br>${+x.d.slice(8)}</span></div>`).join('')}</div>`;
+}
 function renderStats() {
   const lv = COURSE.meta.map(m => ({ m, s: levelStats(m.id) }));
   const totalMast = Object.keys(store.data.known).filter(k => store.data.known[k] >= 2).length;
@@ -1863,6 +1913,7 @@ function renderStats() {
   </div>
   ${slv.map(l => { const cs = level(l), cnt = step => cs.filter(c => stepDone(store.get(chId(l, c.n)), step)).length; return `<div class="section-h"><h2>Etapas concluídas no ${l.toUpperCase()}</h2></div>
   <div class="skills">${STEPS.map(st => { const v = cnt(st.id); return `<div class="skill"><span>${st.label}</span><span class="track"><i style="width:${cs.length ? Math.round(v / cs.length * 100) : 0}%"></i></span><span class="v">${v}/${cs.length}</span></div>`; }).join('')}</div>`; }).join('')}
+  ${memoryHTML()}
   <div class="section-h"><h2>Notas das redações</h2></div>
   <div class="chartbox">${gradesSVG()}</div>
   <div class="section-h"><h2>Atividade nos últimos 28 dias</h2></div>
@@ -2406,6 +2457,7 @@ const srs = () => store.data.srs || (store.data.srs = {});
 function srsSeed(key) { const s = srs(); if (!s[key] && wordIndex().has(key)) s[key] = { b: 1, d: dayPlus(1) }; }
 function srsGrade(key, ok) {
   const s = srs(); const e = s[key] || (s[key] = { b: 0, d: today() });
+  const rl = store.data.rl || (store.data.rl = {}), d = today(); const r = rl[d] || (rl[d] = [0, 0]); r[ok ? 0 : 1]++;
   if (ok) { e.b = Math.min(7, e.b + 1); e.d = dayPlus(SRS_INT[e.b]); } else { e.b = 1; e.d = dayPlus(1); }
 }
 function srsSync() { for (const k of Object.keys(store.data.known)) srsSeed(k); }
@@ -2503,8 +2555,9 @@ function lsFeedback(t, st) {
   const full = t.k === 'mean' ? firstForm(t.w.pl) : t.k === 'cloze' ? t.a + t.ans + t.b : t.k === 'gcheck' && /___/.test(t.c[0]) && !/:/.test(t.c[0]) ? t.c[0].replace('___', ans).replace(/\(.*?\)/g, '') : t.k === 'match' ? '' : ans;
   const msg = t.k === 'fala' ? (st.res === 'right' ? 'Certo! Pronúncia entendida.' : st.res === 'close' ? `Quase! Ouça e repita: <b>${esc(ans)}</b>` : `Não foi dessa vez. O certo é <b>${esc(ans)}</b>`) : t.k === 'match' ? (st.miss ? `Feito, com ${st.miss} erro(s).` : 'Perfeito!') : st.res === 'right' ? 'Certo!' : st.res === 'close' ? `Quase: confira os acentos. <b>${esc(ans)}</b>` : `Resposta: <b>${esc(ans)}</b>`;
   const expl = t.k === 'gcheck' ? `<div class="meta">${esc(t.c[3])}</div>` : '';
+  const trl = t.w && t.k !== 'mean' && t.k !== 'match' && !t.sent ? `<div class="fbtr"><b lang="pl">${esc(firstForm(t.w.pl))}</b> = ${esc(t.w.pt)}</div>` : t.sent && t.pt ? `<div class="fbtr">${esc(t.pt)}</div>` : '';
   const ex = !ok && t.w && t.w.ex && t.k !== 'cloze' ? `<div class="example small"><div class="exl" lang="pl">${markHTML(t.w.ex[0])}</div><div class="ext">${esc(t.w.ex[1])}</div></div>` : '';
-  return `<div class="lsfoot ${ok ? 'ok' : 'bad'}"><div class="lsmsg">${msg} ${full ? sayBtn(full, 'a resposta', true) : ''}${expl}${ex}${!ok && t.k !== 'match' ? '<div class="meta">Esta volta no fim.</div>' : ''}</div>
+  return `<div class="lsfoot ${ok ? 'ok' : 'bad'}"><div class="lsmsg">${msg} ${full ? sayBtn(full, 'a resposta', true) : ''}${trl}${expl}${ex}${!ok && t.k !== 'match' ? '<div class="meta">Esta volta no fim.</div>' : ''}</div>
     <button class="btn ${ok ? 'accent' : ''}" type="button" data-act="lsnext" id="lsnext">Continuar →</button></div>`;
 }
 function lsEndHTML(R) {
