@@ -995,7 +995,27 @@ function audioHelpHTML() {
 
 /* ---------- IA ---------- */
 let samplePromise = null;
-const getSample = () => (samplePromise = samplePromise || (window.claude?.use ? claude.use('sample').catch(() => null) : Promise.resolve(null)));
+/* IA do app: o Claude (dentro do claude.ai) ou, no APK e no computador, o Gemini com a chave da aba Câmera */
+const claudeSample = () => (samplePromise = samplePromise || (window.claude?.use ? claude.use('sample').catch(() => null) : Promise.resolve(null)));
+function geminiSample() {
+  const run = async (prompt, json) => {
+    const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: Object.assign({ temperature: 0.3 }, json ? { responseMimeType: 'application/json' } : {}) };
+    let j;
+    try { j = await gem.call(gem.model(), body); }
+    catch (e) {
+      if (e.status !== 404 && e.status !== 400) { if (e.status === 429) e.code = 'rate_limited'; throw e; }
+      const alt = await gem.pickModel(); if (!alt) throw e;
+      try { localStorage.setItem(gem.MKEY, alt); } catch (er) {}
+      j = await gem.call(alt, body);
+    }
+    return ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(x => x.text || '').join('');
+  };
+  const f = async (prompt, opts = {}) => { const text = await run(prompt, false); if (opts.onText) opts.onText({ text }); return { text }; };
+  f.json = async prompt => JSON.parse(await run(prompt + '\n\nResponda somente com JSON válido.', true));
+  f.gemini = true;
+  return f;
+}
+const getSample = async () => (await claudeSample()) || (gem.key() ? geminiSample() : null);
 
 /* ---------- Dados ---------- */
 const level = id => COURSE.levels[id] || [];
@@ -1668,7 +1688,8 @@ async function writingRender(ch, id) {
       ${sample ? `<button class="btn accent" type="button" data-act="correct" id="correctBtn">Corrigir com IA</button>` : `<button class="btn" type="button" data-act="copyprompt">Copiar pedido de correção</button>`}
     </span>
   </div>
-  ${!sample ? `<div class="notice">A correção automática não está disponível nesta tela. Copie o pedido de correção e cole numa conversa com o Claude. Depois, marque a etapa abaixo.
+  ${sample && sample.gemini ? `<p class="wc" style="margin-top:6px">A correção usa o Gemini (a chave que você colocou na aba Câmera).</p>` : ''}
+  ${!sample ? `<div class="notice">Para a correção automática aqui no app, ligue o Gemini na aba <a href="#camera">Câmera</a> (chave gratuita do Google, uma vez por aparelho). Ou copie o pedido de correção e cole numa conversa com o Claude, e depois marque a etapa abaixo.
     <div class="bar-actions" style="margin:8px 0 0"><button class="btn ghost sm" type="button" data-act="manualdone">Marcar redação como feita</button></div></div>` : ''}
   <div id="result">${last && last.result ? resultHTML(last.result) : ''}</div>
   ${e.attempts.length ? `<div class="history">Tentativas: ${e.attempts.map((a, i) => `<button type="button" data-act="showatt" data-i="${i}">#${i + 1} · nota ${esc(a.result?.nota ?? '–')}</button>`).join(' · ')}</div>` : ''}
