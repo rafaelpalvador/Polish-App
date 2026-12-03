@@ -1737,6 +1737,19 @@ Responda SOMENTE com JSON válido, sem texto antes ou depois, neste formato:
  "frases_modelo": [{"pl": "frase natural que o aluno poderia usar, só com vocabulário e gramática já estudados", "pt": "tradução"}]}
 Liste no máximo 10 erros, os mais importantes primeiro. Dê 2 ou 3 frases-modelo.`;
 }
+/* Explica em português por que a IA falhou (para o aluno e para diagnosticar) */
+function aiErrorText(e) {
+  const m = String((e && e.message) || ''), st = e && e.status;
+  let why = 'Não consegui ler a correção desta vez. Tente de novo.';
+  if (st === 400 && /API key|API_KEY_INVALID/i.test(m)) why = 'O Google recusou a chave do Gemini (chave inválida). Na aba Câmera, toque em "Trocar chave" e cole de novo.';
+  else if (st === 403) why = /SERVICE_DISABLED|has not been used/i.test(m) ? 'A API do Gemini não está ativada para essa chave. Crie a chave de novo em aistudio.google.com/apikey.' : /location|region|country/i.test(m) ? 'O Gemini não está disponível para esta conta ou região.' : 'O Google recusou o acesso com essa chave (403).';
+  else if (st === 404) why = 'O modelo do Gemini não foi encontrado. Tente de novo; o app vai escolher outro.';
+  else if (st >= 500) why = 'O Gemini está instável agora. Tente de novo em alguns minutos.';
+  else if (e instanceof TypeError || /fetch|network/i.test(m)) why = navigator.onLine === false ? 'Sem internet. A correção precisa de conexão.' : 'Não consegui falar com o Gemini (conexão bloqueada ou instável).';
+  else if (/JSON|sem JSON|Unexpected/i.test(m)) why = 'O Gemini respondeu num formato que não consegui ler. Tente de novo.';
+  const det = (st ? 'erro ' + st + ': ' : '') + m.replace(/\s+/g, ' ').slice(0, 160);
+  return `${esc(why)}${det.trim() ? `<br><small class="wc">Detalhe técnico: ${esc(det)}</small>` : ''}`;
+}
 function parseJSON(t) {
   if (t && typeof t === 'object') return t;
   const s = String(t || ''); const a = s.indexOf('{'), b = s.lastIndexOf('}');
@@ -1771,7 +1784,8 @@ async function doCorrect(ch, id) {
   try {
     const prompt = correctionPrompt(ch, text);
     let r;
-    try { r = typeof sample.json === 'function' ? await sample.json(prompt, { modelTier: 'default' }) : null; } catch (e) { if (e && (e.code === 'not_granted' || e.code === 'rate_limited')) throw e; r = null; }
+    let firstErr = null;
+    try { r = typeof sample.json === 'function' ? await sample.json(prompt, { modelTier: 'default' }) : null; } catch (e) { if (e && (e.code === 'not_granted' || e.code === 'rate_limited' || (e.status && e.status !== 404))) throw e; firstErr = e; r = null; }
     if (!r) { const res = await sample(prompt, { modelTier: 'default' }); r = parseJSON(res.text); }
     if (typeof r === 'string') r = parseJSON(r);
     const e = await store.loadEssay(id);
@@ -1788,7 +1802,7 @@ async function doCorrect(ch, id) {
     writingRender(ch, id);
     setTimeout(() => document.getElementById('result')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   } catch (e) {
-    out.innerHTML = `<div class="notice">${e && e.code === 'rate_limited' ? 'Muitas correções seguidas. Espere um minuto e tente de novo.' : e && e.code === 'not_granted' ? 'A correção por IA foi recusada nesta tela. Use "Copiar pedido de correção".' : 'Não consegui ler a correção desta vez. Tente de novo.'}</div>`;
+    out.innerHTML = `<div class="notice">${e && e.code === 'rate_limited' ? 'Muitas correções seguidas (limite gratuito do Gemini). Espere um minuto e tente de novo.' : e && e.code === 'not_granted' ? 'A correção por IA foi recusada nesta tela. Use "Copiar pedido de correção".' : aiErrorText(e)}</div>`;
     btn.disabled = false; btn.textContent = 'Corrigir com IA';
   } finally { correcting = false; }
 }
@@ -2043,6 +2057,12 @@ document.addEventListener('click', async e => {
       break;
     }
     case 'gemsave': { const v = ((document.getElementById('gemkey') || {}).value || '').trim(); if (v.length < 20) { toast('Cole a chave do Gemini.'); break; } gem.setKey(v); render(); break; }
+    case 'gemtest': {
+      const o = document.getElementById('gemtestout'); if (o) o.textContent = 'Testando…';
+      try { const r = await geminiSample()('Responda só com a palavra: działa'); if (o) o.innerHTML = '✓ Funcionando. O Gemini respondeu: „' + esc(r.text.trim().slice(0, 40)) + '”'; }
+      catch (e) { if (o) o.innerHTML = e.code === 'rate_limited' ? 'Limite gratuito atingido agora (429). A chave funciona; espere um minuto.' : aiErrorText(e); }
+      break;
+    }
     case 'gemforget': gem.setKey(''); ui.cam = null; render(); break;
     case 'camadd': camAdd(); break;
     case 'gsoff': gsync.off(); render(); break;
@@ -2457,7 +2477,7 @@ function renderCamera() {
   </div>` : ''}
   ${mine.length ? `<div class="camcard"><h3>Suas palavras da câmera</h3><p>${mine.length} palavra${mine.length > 1 ? 's' : ''} salva${mine.length > 1 ? 's' : ''}. Elas aparecem no Vocabulário de cada nível, no tema <b>Minhas palavras</b>, e entram na Revisão.</p>
     <p class="camrow">${COURSE.meta.filter(m => mine.some(x => x.lvl === m.id)).map(m => `<a class="btn sm" href="#vocabulario-${m.id}">Ver no ${esc(m.name)} →</a>`).join('')}<a class="btn sm" href="#revisao">Revisar agora →</a></p></div>` : ''}
-  <p class="wc" style="margin-top:14px">Gemini conectado neste aparelho. <button class="linkbtn" type="button" data-act="gemforget">Trocar chave</button></p>`}`;
+  <p class="wc" style="margin-top:14px">Gemini conectado neste aparelho. <button class="linkbtn" type="button" data-act="gemtest">Testar conexão</button> · <button class="linkbtn" type="button" data-act="gemforget">Trocar chave</button></p><p class="wc" id="gemtestout"></p>`}`;
 }
 document.addEventListener('change', e => {
   if (e.target.id === 'camshot' || e.target.id === 'camgal') { const f = e.target.files && e.target.files[0]; e.target.value = ''; camFile(f); }
