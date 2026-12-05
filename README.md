@@ -23,24 +23,23 @@ Depois, cada capítulo tem 5 etapas: Palavras (cartões, ligar e completar), Gra
 É uma página estática, sem build: abra `index.html` no navegador ou publique a pasta no GitHub Pages.
 
 Fora do Claude, o app funciona assim:
-- O progresso fica salvo no próprio navegador (localStorage).
-- O áudio usa a voz polonesa do aparelho (instale uma voz polonesa nas configurações de fala do sistema).
-- A correção de redação, as dúvidas e os exemplos gerados pela IA precisam do Claude. Fora dele, o app oferece "Copiar pedido de correção" para colar numa conversa.
+- O progresso fica salvo no próprio navegador (`localStorage`), com opção de sincronização via Gist privado do GitHub.
+- O áudio usa as vozes Piper embutidas no APK/desktop (Gosia e Darkman, 100% offline), ou voz Gemini/Piper baixada sob demanda, ou a voz polonesa do aparelho.
+- A correção de redação, a aba Câmera, as dúvidas e os exemplos gerados por IA funcionam com o **Gemini** (chave gratuita configurada na aba Câmera) ou com o Claude. Sem IA conectada, o app oferece "Copiar pedido de correção".
 
 ## Estrutura
 
 ```
 index.html            app completo (CSS e script inline)
-build/app.js          cópia do script inline, para leitura
-build/guided.js       lição guiada e revisão espaçada (já incluído no index.html)
-build/voice.js        microfone com Whisper (já incluído no index.html)
-build/extra.css       estilos extras
 data/a1-*.js          capítulos do A1
 data/ex-a1-*.js       exemplos e testes do A1
 data/a2-*.js, b1-*.js, b2-*.js capítulos do A2, B1 e B2 (exemplos embutidos)
-data/banco-mais.js ampliação dos bancos de A2, B1 e B2 (descarta palavras repetidas)
+data/banco-*.js       bancos de vocabulário (inclui banco-mais*.js com deduplicação)
 data/curiosidades*.js paradas entre capítulos
-data/banco-*.js       bancos de vocabulário
+data/exemplos-a1-*.js, data/gramatica-simples-a1.js, data/palavras-funcao.js
+tools/                extração de frases (texts.js) e geração dos áudios Piper (voices.py)
+desktop/              empacotamento Electron (Windows e Linux)
+branding/             ícones e script de barras do sistema Android
 ```
 
 ## Adicionar um capítulo

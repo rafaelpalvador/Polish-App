@@ -108,6 +108,11 @@ jobs:
           } 2>&1 | tee "$RUNNER_TEMP/step.log"
       - name: Assinar
         shell: bash
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           set -eo pipefail
           trap 'echo "::error title=Assinar::$(tail -c 2500 "$RUNNER_TEMP/step.log" | tr "\r\n" "  " | sed "s/%/%25/g")"' ERR
@@ -115,8 +120,23 @@ jobs:
             BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
             UNSIGNED=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
             $BT/zipalign -p -f 4 "$UNSIGNED" aligned.apk
-            $BT/apksigner sign --ks signing/polski.jks --ks-pass pass:polskipowoli --key-pass pass:polskipowoli --ks-key-alias polski --out polski-powoli.apk aligned.apk
+            if [ -n "$ANDROID_KEYSTORE_B64" ]; then
+              printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/polski.jks"
+              KS="$RUNNER_TEMP/polski.jks"
+              KS_PASS="${ANDROID_KEYSTORE_PASS}"
+              KEY_PASS="${ANDROID_KEY_PASS:-$ANDROID_KEYSTORE_PASS}"
+              KEY_ALIAS="${ANDROID_KEY_ALIAS:-polski}"
+            else
+              echo "::warning::Secret ANDROID_KEYSTORE_B64 não configurado; usando fallback signing/polski.jks para manter compatibilidade com o Obtainium."
+              KS="signing/polski.jks"
+              KS_PASS="polskipowoli"
+              KEY_PASS="polskipowoli"
+              KEY_ALIAS="polski"
+            fi
+            export KS_PASS KEY_PASS
+            $BT/apksigner sign --ks "$KS" --ks-pass env:KS_PASS --key-pass env:KEY_PASS --ks-key-alias "$KEY_ALIAS" --out polski-powoli.apk aligned.apk
             $BT/apksigner verify polski-powoli.apk
+            rm -f "$RUNNER_TEMP/polski.jks"
           } 2>&1 | tee "$RUNNER_TEMP/step.log"
       - uses: actions/upload-artifact@v4
         with:
@@ -185,14 +205,24 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
+          name: apk
+          path: out
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: desktop-*
           path: out
           merge-multiple: true
       - name: Publicar Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          rm -rf out/c out/index.js
+          TAG="v2.${{ github.run_number }}"
           ls -la out
-          gh release create "v2.${{ github.run_number }}" out/* \
-            --title "Polski, powoli 2.${{ github.run_number }}" \
-            --notes "Android: polski-powoli.apk (Obtainium). Windows: arquivo -setup.exe. Linux: .AppImage ou .deb. Para sincronizar celular e computador, toque no indicador de áudio no topo do app e conecte o mesmo token do GitHub nos dois."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/* --clobber
+          else
+            gh release create "$TAG" out/* \
+              --title "Polski, powoli 2.${{ github.run_number }}" \
+              --notes "Android: polski-powoli.apk (Obtainium). Windows: arquivo -setup.exe. Linux: .AppImage ou .deb. Para sincronizar celular e computador, toque no indicador de áudio no topo do app e conecte o mesmo token do GitHub nos dois."
+          fi

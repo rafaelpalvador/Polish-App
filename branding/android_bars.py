@@ -20,7 +20,7 @@ def themed(xml, bg, light_icons_dark):
         xml = xml.replace('<resources>', '<resources xmlns:tools="http://schemas.android.com/tools">', 1)
     def add(m):
         body = m.group(0)
-        body = re.sub(r'\s*<item name="android:(statusBarColor|navigationBarColor|windowLightStatusBar|windowLightNavigationBar)"[^<]*</item>', '', body)
+        body = re.sub(r'\s*<item name="android:(statusBarColor|navigationBarColor|windowBackground|windowLightStatusBar|windowLightNavigationBar)"[^<]*</item>', '', body)
         return body.replace('</style>', items + '    </style>')
     return re.sub(r'<style name="AppTheme\.NoActionBar"[\s\S]*?</style>', add, xml)
 

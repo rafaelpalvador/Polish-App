@@ -73,7 +73,7 @@ COURSE.bank('a1', [
   { t: '4 · Tempo livre', pl: 'Czas wolny', w: [
     ['hobby', 'hobby', 'n'], ['zainteresowania', 'interesses', 'pl'], ['muzyka', 'música', 'f'], ['film', 'filme', 'm'], ['serial', 'série', 'm'], ['książka', 'livro', 'f'],
     ['gra', 'jogo', 'f'], ['sport', 'esporte', 'm'], ['piłka nożna', 'futebol', 'f'], ['koszykówka', 'basquete', 'f'], ['siatkówka', 'vôlei', 'f'], ['tenis', 'tênis', 'm'],
-    ['basen', 'piscina', 'm'], ['siłownia', 'academia', 'f'], ['rower', 'bicicleta', 'm'], ['spacer', 'passeio', 'm'], ['kino', 'cinema', 'n'], ['teatr', 'teatro', 'm'],
+    ['basen', 'piscina', 'm'], ['siłownia', 'academia', 'f'], ['spacer', 'passeio', 'm'], ['kino', 'cinema', 'n'], ['teatr', 'teatro', 'm'],
     ['koncert', 'show, concerto', 'm'], ['impreza', 'festa', 'f'], ['wycieczka', 'excursão, passeio', 'f'], ['zdjęcie', 'foto', 'n'],
     ['grać (gram, grasz)', 'jogar; tocar', 'v'], ['tańczyć (tańczę)', 'dançar', 'v'], ['śpiewać (śpiewam)', 'cantar', 'v'], ['biegać (biegam)', 'correr', 'v'],
     ['pływać (pływam)', 'nadar', 'v'], ['podróżować (podróżuję)', 'viajar', 'v'], ['fotografować (fotografuję)', 'fotografar', 'v'],
@@ -90,7 +90,7 @@ COURSE.bank('a1', [
     ['miasto', 'cidade', 'n'], ['wieś', 'aldeia, campo', 'f'], ['stolica', 'capital', 'f'], ['centrum', 'centro', 'n'], ['dzielnica', 'bairro', 'f'], ['ulica', 'rua', 'f'],
     ['plac', 'praça', 'm'], ['rynek', 'praça do mercado', 'm'], ['park', 'parque', 'm'], ['most', 'ponte', 'm'], ['budynek', 'prédio', 'm'], ['kościół', 'igreja', 'm'],
     ['urząd', 'repartição pública', 'm'], ['poczta', 'correio', 'f'], ['bank', 'banco', 'm'], ['szpital', 'hospital', 'm'], ['apteka', 'farmácia', 'f'], ['policja', 'polícia', 'f'],
-    ['muzeum', 'museu', 'n'], ['biblioteka', 'biblioteca', 'f'], ['restauracja', 'restaurante', 'f'], ['kawiarnia', 'café', 'f'], ['sklep', 'loja', 'm'], ['hotel', 'hotel', 'm'],
+    ['muzeum', 'museu', 'n'], ['biblioteka', 'biblioteca', 'f'], ['restauracja', 'restaurante', 'f'], ['kawiarnia', 'café', 'f'], ['hotel', 'hotel', 'm'],
     ['prosto', 'em frente'], ['w prawo / w lewo', 'para a direita / esquerda'], ['blisko', 'perto'], ['daleko', 'longe'], ['obok', 'ao lado'], ['naprzeciwko', 'em frente a'],
   ]},
   { t: '7 · Transporte', pl: 'Transport', w: [

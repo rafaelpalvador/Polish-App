@@ -62,7 +62,7 @@ COURSE.bank('a2', [
   { t: 'Trabalho e emprego', pl: 'Praca', w: [
     ['ogłoszenie o pracę', 'anúncio de vaga', 'n'], ['CV / życiorys', 'currículo', 'n'], ['list motywacyjny', 'carta de apresentação', 'm'], ['rozmowa kwalifikacyjna', 'entrevista de emprego', 'f'],
     ['doświadczenie', 'experiência', 'n'], ['umiejętności', 'habilidades', 'pl'], ['wykształcenie', 'formação', 'n'], ['umowa o pracę', 'contrato de trabalho', 'f'],
-    ['pensja / wynagrodzenie', 'salário', 'f'], ['pełny etat / pół etatu', 'tempo integral / meio período', 'm'], ['nadgodziny', 'horas extras', 'pl'], ['urlop', 'férias', 'm'],
+    ['pensja / wynagrodzenie', 'salário', 'f'], ['pełny etat / pół etatu', 'tempo integral / meio período', 'm'], ['nadgodziny', 'horas extras', 'pl'],
     ['zwolnienie lekarskie', 'atestado médico', 'n'], ['szukać pracy', 'procurar emprego'], ['zatrudniać / zatrudnić', 'contratar', 'v'], ['zwalniać / zwolnić', 'demitir', 'v'],
     ['awans', 'promoção (cargo)', 'm'], ['kierownik', 'gerente', 'm'], ['pracownik', 'funcionário', 'm'], ['pracodawca', 'empregador', 'm'], ['firma', 'empresa', 'f'],
     ['własna działalność', 'negócio próprio', 'f'], ['zarabiać', 'ganhar dinheiro', 'v'], ['emerytura', 'aposentadoria', 'f'],

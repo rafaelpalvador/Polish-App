@@ -28,24 +28,31 @@ def synth(item):
         return None
     voice = _voices[item['v']]
     fd, wav = tempfile.mkstemp(suffix='.wav'); os.close(fd)
+    fd2, tmp_ogg = tempfile.mkstemp(suffix='.ogg', dir=cache); os.close(fd2)
     try:
         with wave.open(wav, 'wb') as wf:
             if hasattr(voice, 'synthesize_wav'):
                 voice.synthesize_wav(item['k'], wf)
             else:
                 voice.synthesize(item['k'], wf)
-        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', wav, '-ac', '1', '-c:a', 'libopus', '-b:a', '20k', '-application', 'voip', dst], check=True)
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', wav, '-ac', '1', '-c:a', 'libopus', '-b:a', '20k', '-application', 'voip', tmp_ogg], check=True)
+        os.replace(tmp_ogg, dst)
+        tmp_ogg = None
         return None
     except Exception as e:  # uma frase com problema não derruba o build
         return f"{item['k'][:60]}: {e}"
     finally:
-        os.remove(wav)
+        if os.path.exists(wav):
+            os.remove(wav)
+        if tmp_ogg and os.path.exists(tmp_ogg):
+            os.remove(tmp_ogg)
 
 
 if __name__ == '__main__':
-    items = json.load(open(texts_path, encoding='utf-8'))
+    with open(texts_path, encoding='utf-8') as f:
+        items = json.load(f)
     os.makedirs(cache, exist_ok=True)
-    todo = [i for i in items if not os.path.exists(os.path.join(cache, name(i)))]
+    todo = [i for i in items if not (os.path.exists(os.path.join(cache, name(i))) and os.path.getsize(os.path.join(cache, name(i))) > 0)]
     print(f'{len(items)} frases, {len(todo)} novas para gerar', flush=True)
     if todo:
         with Pool(os.cpu_count() or 2, initializer=init) as pool:

@@ -117,7 +117,7 @@ COURSE.add('b2', {
     { g: 'No cabeleireiro', w: [
       ['fryzjer', 'cabeleireiro, barbeiro', 'fem.: fryzjerka', 'Umówiłem się do *fryzjera* na piątek.', 'Marquei hora no cabeleireiro para sexta.'],
       ['fryzura', 'penteado, corte', '', 'Podoba mi się twoja nowa *fryzura*.', 'Gosto do seu novo corte.'],
-      ['ostrzyc się', 'cortar o cabelo', 'perf.; imperf.: strzyc się', 'Muszę się *ostrzyc* przed ślubem.', 'Preciso cortar o cabelo antes do casamento.'],
+      ['ostrzyc się', 'fazer um corte de cabelo', 'perf.; imperf.: strzyc się', 'Muszę się *ostrzyc* przed ślubem.', 'Preciso cortar o cabelo antes do casamento.'],
       ['obciąć włosy', 'cortar o cabelo', 'perf.', 'Chcę *obciąć włosy* do ramion.', 'Quero cortar o cabelo até os ombros.'],
       ['podciąć końcówki', 'aparar as pontas', 'perf.', 'Proszę tylko *podciąć końcówki*.', 'Só aparar as pontas, por favor.'],
       ['ufarbować', 'pintar, tingir', 'perf.; imperf.: farbować', 'Chcę *ufarbować* włosy na rudo.', 'Quero tingir o cabelo de ruivo.'],

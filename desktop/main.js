@@ -11,7 +11,10 @@ function createWindow() {
     webPreferences: { contextIsolation: true, sandbox: true },
   });
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
-  win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    try { const u = new URL(url); if (u.protocol === 'http:' || u.protocol === 'https:') shell.openExternal(url); } catch (e) {}
+    return { action: 'deny' };
+  });
 }
 
 app.whenReady().then(() => {

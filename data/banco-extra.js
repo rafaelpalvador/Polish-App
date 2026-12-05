@@ -42,7 +42,7 @@ COURSE.bank('b1', [
     ['wydawać się', 'parecer', 'v'], ['udawać się / udać się', 'dar certo', 'v'], ['zdarzać się / zdarzyć się', 'acontecer', 'v'], ['zmieniać / zmienić', 'mudar', 'v'],
     ['porównywać / porównać', 'comparar', 'v'], ['wybierać / wybrać', 'escolher', 'v'], ['próbować / spróbować', 'tentar; provar', 'v'], ['starać się / postarać się', 'esforçar-se', 'v'],
     ['udowadniać / udowodnić', 'provar, demonstrar', 'v'], ['wyjaśniać / wyjaśnić', 'explicar', 'v'], ['opisywać / opisać', 'descrever', 'v'], ['opowiadać / opowiedzieć', 'contar (história)', 'v'],
-    ['proponować / zaproponować', 'propor', 'v'], ['przekonywać / przekonać', 'convencer', 'v'], ['oczekiwać', 'esperar (expectativa)', 'v'], ['spodziewać się', 'esperar, prever', 'v'],
+    ['przekonywać / przekonać', 'convencer', 'v'], ['oczekiwać', 'esperar (expectativa)', 'v'], ['spodziewać się', 'esperar, prever', 'v'],
     ['korzystać / skorzystać z', 'aproveitar, usar', 'v'], ['należeć do', 'pertencer a', 'v'], ['brakować', 'faltar', 'v', 'Brakuje mi czasu'], ['wystarczać / wystarczyć', 'bastar', 'v'],
     ['rozwijać się', 'desenvolver-se', 'v'], ['przeszkadzać', 'atrapalhar', 'v'], ['zgubić', 'perder (objeto)', 'v'], ['znaleźć', 'encontrar, achar', 'v'], ['załatwić sprawę', 'resolver um assunto'],
   ]},
