@@ -104,7 +104,7 @@ COURSE.add('b1', {
       ['uważać, że…', 'achar, considerar que…', '', '*Uważam, że* to dobry pomysł.', 'Acho que é uma boa ideia.'],
       ['wydaje mi się, że…', 'me parece que…', '', '*Wydaje mi się, że* masz rację.', 'Me parece que você tem razão.'],
       ['moim zdaniem', 'na minha opinião', '', '*Moim zdaniem* ten film jest za długi.', 'Na minha opinião esse filme é longo demais.'],
-      ['według mnie', 'para mim, segundo eu', 'według + genitivo', '*Według mnie* to nie jest prawda.', 'Para mim isso não é verdade.'],
+      ['według mnie', 'para mim, na minha opinião', 'według + genitivo', '*Według mnie* to nie jest prawda.', 'Para mim isso não é verdade.'],
       ['zdanie', 'opinião; frase', '', 'Jakie jest twoje *zdanie*?', 'Qual é a sua opinião?'],
       ['argument', 'argumento', '', 'To mocny *argument*.', 'É um argumento forte.'],
       ['przekonać', 'convencer', 'perf.', 'Nie *przekonałeś* mnie.', 'Você não me convenceu.'],

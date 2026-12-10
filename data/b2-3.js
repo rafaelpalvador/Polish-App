@@ -76,7 +76,7 @@ COURSE.add('b2', {
       <p>Depois da preposição ou do verbo, <b>co</b> muda de caso: <i>o czym</i> (loc.), <i>czego</i> (gen.), <i>z czym</i> (instr.), <i>czemu</i> (dat.).</p>` },
   ],
   checks: [
-    ['To, ___ mówisz, jest bardzo ciekawe.', ['co', 'czego', 'o czym'], 2, 'Mówić o + locativo: o czym.'],
+    ['Mówię ___ tym filmie.', ['co', 'czego', 'o czym'], 2, 'Mówić o + locativo: o czym.'],
     ['Wszystko, ___ mam, jest w tym plecaku.', ['co', 'które', 'czego'], 0, 'Depois de wszystko: co.'],
     ['___ seriali relaksuje mnie po pracy.', ['Oglądanie', 'Oglądać', 'Oglądany'], 0, 'Substantivo de ação: oglądanie.'],
     ['Satelita krąży po ___ wokół Ziemi.', ['orbicie', 'orbita', 'orbitę'], 0, 'Po + locativo: po orbicie.'],
@@ -116,7 +116,7 @@ COURSE.add('b2', {
 
 COURSE.add('b2', {
   n: 6, gl: ['Ch', 'chyba', 'ch soa como o "r" forte do português, em "rato": chyba ≈ "rrîba"'],
-  pl: 'Reações e reklama', pt: 'Reagir, expressar emoções, publicidade e exclamações',
+  pl: 'Reakcje i reklama', pt: 'Reagir, expressar emoções, publicidade e exclamações',
   busuu: ['Reactions', 'Advertising'],
   goals: ['Reagir a notícias boas e ruins com naturalidade', 'Usar "że" e "żeby" depois de emoções e desejos', 'Fazer exclamações: Co za…! Jaki…! Jak…!', 'Falar de publicidade, promoção e consumo'],
   vocab: [

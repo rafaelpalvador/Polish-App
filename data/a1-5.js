@@ -37,7 +37,7 @@ COURSE.add('a1', {
       ['świeczka', 'velinha', 'f, gen. pl. świeczek', 'Na torcie jest trzydzieści *świeczek*.', 'No bolo há trinta velinhas.'],
       ['kartka', 'cartão', 'f', 'Piszę *kartkę* urodzinową.', 'Escrevo um cartão de aniversário.'],
       ['impreza', 'festa', 'f', 'W sobotę robię *imprezę*.', 'No sábado faço uma festa.'],
-      ['gość', 'convidado, hóspede', 'm, pl. goście', 'Mam dziś dużo *gości*.', 'Hoje tenho vinte convidados.'],
+      ['gość', 'convidado, hóspede', 'm, pl. goście', 'Mam dziś dużo *gości*.', 'Hoje tenho muitos convidados.'],
       ['zaprosić', 'convidar', 'zapraszam, zapraszasz', 'Chcę *zaprosić* przyjaciół.', 'Quero convidar os amigos.'],
       ['Zapraszam!', 'Venha! / Fica o convite!', '', '*Zapraszam!* W sobotę o ósmej.', 'Venha! No sábado às oito.'],
     ]},

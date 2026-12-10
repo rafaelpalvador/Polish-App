@@ -336,7 +336,7 @@ COURSE.add('a1', {
     ['Ania', 'Cześć, Lucas! Jak się czujesz?', 'Oi, Lucas! Como você se sente?'],
     ['Lucas', 'Jestem trochę zmęczony. A ty?', 'Estou um pouco cansado. E você?'],
     ['Ania', 'Czuję się dobrze, ale jestem bardzo głodna!', 'Me sinto bem, mas estou com muita fome!'],
-    ['Lucas', 'Kto to jest?', 'Quem são eles?'],
+    ['Lucas', 'Kto to są?', 'Quem são eles?'],
     ['Ania', 'To są Tiago i Inês. Oni są z Portugalii.', 'São o Tiago e a Inês. Eles são de Portugal.'],
     ['Tiago', 'Cześć! A wy? Skąd jesteście?', 'Oi! E vocês? De onde vocês são?'],
     ['Lucas', 'Ja jestem z Brazylii, a Ania jest z Polski.', 'Eu sou do Brasil, e a Ania é da Polônia.'],

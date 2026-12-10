@@ -70,7 +70,7 @@ COURSE.bank('a2', [
   { t: 'Planos e desejos', pl: 'Plany na przyszłość', w: [
     ['plan', 'plano', 'm'], ['marzenie', 'sonho', 'n'], ['cel', 'objetivo', 'm'], ['postanowienie', 'resolução', 'n'], ['zamierzać', 'pretender', 'v'],
     ['planować / zaplanować', 'planejar', 'v'], ['mieć zamiar', 'ter a intenção'], ['chciałbym / chciałabym', 'eu gostaria (ele / ela)'], ['marzyć o', 'sonhar com', 'v'],
-    ['będę + infinitivo', 'vou (futuro composto)'], ['może', 'talvez'], ['na pewno', 'com certeza'], ['raczej', 'provavelmente, mais para'], ['jeśli / jeżeli', 'se'],
+    ['będę + bezokolicznik', 'vou (futuro composto)'], ['może', 'talvez'], ['na pewno', 'com certeza'], ['raczej', 'provavelmente, mais para'], ['jeśli / jeżeli', 'se'],
   ]},
   { t: 'Cultura e tempo livre', pl: 'Kultura i rozrywka', w: [
     ['kultura', 'cultura', 'f'], ['sztuka', 'arte; peça', 'f'], ['wystawa', 'exposição', 'f'], ['galeria', 'galeria', 'f'], ['spektakl / przedstawienie', 'espetáculo', 'm'],
@@ -89,7 +89,7 @@ COURSE.bank('a2', [
     ['wizyta u lekarza', 'consulta médica', 'f'], ['rejestracja', 'recepção (clínica)', 'f'], ['skierowanie', 'encaminhamento', 'n'], ['badanie', 'exame', 'n'],
     ['objaw', 'sintoma', 'm'], ['ból', 'dor', 'm'], ['boleć', 'doer', 'v', 'Boli mnie ząb'], ['ciśnienie', 'pressão', 'n'], ['alergia', 'alergia', 'f'], ['zastrzyk', 'injeção', 'm'],
     ['syrop', 'xarope', 'm'], ['maść', 'pomada', 'f'], ['plaster', 'curativo', 'm'], ['złamać nogę', 'quebrar a perna'], ['skręcić kostkę', 'torcer o tornozelo'],
-    ['wypadek', 'acidente', 'm'], ['karetka', 'ambulância', 'f'], ['pogotowie', 'pronto-socorro', 'n'], ['szyja', 'pescoço', 'f'], ['ramię', 'ombro', 'n'], ['kolano', 'joelho', 'n'],
+    ['wypadek', 'acidente', 'm'], ['karetka', 'ambulância', 'f'], ['pogotowie', 'ambulância / serviço de emergência médica', 'n'], ['szyja', 'pescoço', 'f'], ['ramię', 'ombro', 'n'], ['kolano', 'joelho', 'n'],
     ['palec', 'dedo', 'm'], ['skóra', 'pele', 'f'], ['żołądek', 'estômago', 'm'], ['zdrowo się odżywiać', 'comer de forma saudável'], ['wyzdrowieć', 'sarar', 'v'],
   ]},
   { t: 'Festas e tradições', pl: 'Święta i tradycje', w: [

@@ -11,11 +11,11 @@ COURSE.bank('b2', [
   ]},
   { t: 'Justiça e segurança', pl: 'Wymiar sprawiedliwości', w: [
     ['sąd', 'tribunal', 'm'], ['sędzia', 'juiz', 'm'], ['prokurator', 'promotor', 'm'], ['adwokat', 'advogado (defesa)', 'm'], ['oskarżony', 'réu', 'm'], ['świadek', 'testemunha', 'm'],
-    ['wyrok', 'sentença', 'm'], ['kara', 'pena', 'f'], ['grzywna / mandat', 'multa', 'f'], ['więzienie', 'prisão', 'n'], ['przestępca', 'criminoso', 'm'], ['kradzież', 'furto', 'f'],
+    ['wyrok', 'sentença', 'm'], ['kara', 'pena', 'f'], ['grzywna', 'multa', 'f'], ['mandat', 'multa', 'm'], ['więzienie', 'prisão', 'n'], ['przestępca', 'criminoso', 'm'], ['kradzież', 'furto', 'f'],
     ['włamanie', 'arrombamento', 'n'], ['oszustwo', 'fraude', 'n'], ['korupcja', 'corrupção', 'f'], ['zeznawać', 'depor', 'v'], ['zgłosić na policję', 'registrar ocorrência'], ['prawo / bezprawie', 'lei, direito / ilegalidade', 'n'],
   ]},
   { t: 'Economia e finanças', pl: 'Gospodarka i finanse', w: [
-    ['gospodarka', 'economia', 'f'], ['wzrost gospodarczy', 'crescimento econômico', 'm'], ['inflacja', 'inflação', 'f'], ['recesja', 'recessão', 'f'], ['PKB', 'PIB', 'n'],
+    ['gospodarka', 'economia', 'f'], ['wzrost gospodarczy', 'crescimento econômico', 'm'], ['inflacja', 'inflação', 'f'], ['recesja', 'recessão', 'f'], ['PKB', 'PIB', 'm'],
     ['budżet', 'orçamento', 'm'], ['podatek', 'imposto', 'm'], ['VAT', 'IVA', 'm'], ['dochód', 'renda', 'm'], ['wydatki', 'despesas', 'pl'], ['oszczędności', 'poupança', 'pl'],
     ['inwestycja', 'investimento', 'f'], ['giełda', 'bolsa de valores', 'f'], ['akcje', 'ações', 'pl'], ['kurs walut', 'câmbio', 'm'], ['stopy procentowe', 'taxas de juros', 'pl'],
     ['kredyt hipoteczny', 'financiamento imobiliário', 'm'], ['siła nabywcza', 'poder de compra', 'f'], ['płaca minimalna', 'salário mínimo', 'f'], ['przedsiębiorca', 'empresário', 'm'],
@@ -25,7 +25,7 @@ COURSE.bank('b2', [
     ['rynek pracy', 'mercado de trabalho', 'm'], ['stopa bezrobocia', 'taxa de desemprego', 'f'], ['zasiłek dla bezrobotnych', 'seguro-desemprego', 'm'], ['urząd pracy', 'agência de emprego', 'm'],
     ['przekwalifikować się', 'requalificar-se', 'v'], ['praca zdalna / hybrydowa', 'trabalho remoto / híbrido', 'f'], ['wypalenie zawodowe', 'burnout', 'n'], ['równowaga praca–życie', 'equilíbrio vida–trabalho', 'f'],
     ['renta', 'pensão (invalidez)', 'f'], ['wiek emerytalny', 'idade de aposentadoria', 'm'], ['warunki pracy', 'condições de trabalho', 'pl'], ['dyskryminacja', 'discriminação', 'f'],
-    ['awansować', 'ser promovido', 'v'], ['negocjować', 'negociar', 'v'], ['kompetencje miękkie', 'soft skills', 'pl'],
+    ['awansować', 'ser promovido', 'v'], ['negocjować', 'negociar', 'v'], ['kompetencje miękkie', 'habilidades interpessoais', 'pl'],
   ]},
   { t: 'Sociedade e migração', pl: 'Społeczeństwo i migracje', w: [
     ['emigracja / imigracja', 'emigração / imigração', 'f'], ['imigrant', 'imigrante', 'm'], ['uchodźca', 'refugiado', 'm'], ['mniejszość narodowa', 'minoria nacional', 'f'],

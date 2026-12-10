@@ -7,7 +7,7 @@ COURSE.bank('a2', [
     ['dach', 'telhado', 'm'], ['klucz', 'chave', 'm'], ['zamek', 'fechadura; castelo', 'm'], ['szafa', 'guarda-roupa', 'f'], ['łóżko', 'cama', 'n'], ['materac', 'colchão', 'm'], ['poduszka', 'travesseiro', 'f'], ['kołdra', 'edredom', 'f'],
     ['koc', 'cobertor', 'm'], ['dywan', 'tapete', 'm'], ['zasłona', 'cortina', 'f'], ['lustro', 'espelho', 'n'], ['półka', 'prateleira', 'f'], ['biurko', 'escrivaninha', 'n'], ['krzesło', 'cadeira', 'n'], ['fotel', 'poltrona', 'm'],
     ['kanapa', 'sofá', 'f'], ['stół', 'mesa', 'm'], ['lampa', 'luminária', 'f'], ['żarówka', 'lâmpada', 'f'], ['gniazdko', 'tomada', 'n'], ['grzejnik', 'aquecedor, radiador', 'm'], ['pralka', 'máquina de lavar', 'f'], ['lodówka', 'geladeira', 'f'],
-    ['kuchenka', 'fogão fogareiro', 'f'], ['piekarnik', 'forno', 'm'], ['zlew', 'pia', 'm'], ['wanna', 'banheira', 'f'], ['prysznic', 'chuveiro', 'm'], ['ręcznik', 'toalha', 'm'], ['mydło', 'sabonete', 'n'], ['szczoteczka do zębów', 'escova de dentes', 'f'],
+    ['kuchenka', 'fogão', 'f'], ['piekarnik', 'forno', 'm'], ['zlew', 'pia', 'm'], ['wanna', 'banheira', 'f'], ['prysznic', 'chuveiro', 'm'], ['ręcznik', 'toalha', 'm'], ['mydło', 'sabonete', 'n'], ['szczoteczka do zębów', 'escova de dentes', 'f'],
   ]},
   { t: 'Cozinha e mesa', pl: 'Kuchnia i stół', w: [
     ['talerz', 'prato', 'm'], ['szklanka', 'copo', 'f'], ['kubek', 'caneca', 'm'], ['filiżanka', 'xícara', 'f'], ['widelec', 'garfo', 'm'], ['nóż', 'faca', 'm'], ['łyżka', 'colher', 'f'], ['łyżeczka', 'colher de chá', 'f'],
@@ -85,7 +85,7 @@ COURSE.bank('b1', [
   ]},
   { t: 'Advérbios e locuções muito frequentes', pl: 'Przysłówki i wyrażenia', w: [
     ['zawsze', 'sempre'], ['zwykle', 'geralmente'], ['czasami', 'às vezes'], ['rzadko', 'raramente'], ['nigdy', 'nunca'], ['często', 'frequentemente'], ['już', 'já'], ['jeszcze', 'ainda'],
-    ['nadal', 'continua a'], ['wciąż', 'ainda, sempre'], ['właśnie', 'justamente, agora mesmo'], ['niedawno', 'recentemente'], ['dawno', 'há muito tempo'], ['wkrótce', 'em breve'], ['natychmiast', 'imediatamente'], ['nagle', 'de repente'],
+    ['nadal', 'ainda, continua'], ['wciąż', 'ainda, sempre'], ['właśnie', 'justamente, agora mesmo'], ['niedawno', 'recentemente'], ['dawno', 'há muito tempo'], ['wkrótce', 'em breve'], ['natychmiast', 'imediatamente'], ['nagle', 'de repente'],
     ['stopniowo', 'gradualmente'], ['całkiem', 'bastante, totalmente'], ['prawie', 'quase'], ['raczej', 'antes, mais provável'], ['zwłaszcza', 'especialmente'], ['przede wszystkim', 'antes de tudo'], ['zresztą', 'aliás'], ['przynajmniej', 'pelo menos'],
     ['naprawdę', 'realmente'], ['oczywiście', 'claro, é claro'], ['na pewno', 'com certeza'], ['chyba', 'acho que, provavelmente'], ['może', 'talvez'], ['prawdopodobnie', 'provavelmente'], ['niestety', 'infelizmente'], ['na szczęście', 'felizmente'],
     ['razem', 'juntos'], ['osobno', 'separadamente'], ['wszędzie', 'em todo lugar'], ['nigdzie', 'em lugar nenhum'], ['obok', 'ao lado'], ['naprzeciwko', 'em frente'], ['wewnątrz', 'dentro'], ['na zewnątrz', 'fora'],
@@ -107,7 +107,7 @@ COURSE.bank('b1', [
     ['mięsień', 'músculo', 'm'], ['kość', 'osso', 'f'], ['skóra', 'pele', 'f'], ['krew', 'sangue', 'f'], ['płuca', 'pulmões', 'pl'], ['wątroba', 'fígado', 'f'], ['nerka', 'rim', 'f'], ['gardło', 'garganta', 'n'],
     ['ból gardła', 'dor de garganta', 'm'], ['ból brzucha', 'dor de barriga', 'm'], ['zawroty głowy', 'tontura', 'pl'], ['nudności', 'enjoo', 'pl'], ['wysypka', 'erupção cutânea', 'f'], ['uczulenie', 'alergia', 'n'], ['złamanie', 'fratura', 'n'], ['skaleczenie', 'corte', 'n'],
     ['oparzenie', 'queimadura', 'n'], ['zwichnięcie', 'entorse', 'n'], ['opuchlizna', 'inchaço', 'f'], ['siniak', 'hematoma', 'm'], ['szczepienie', 'vacina', 'n'], ['zastrzyk', 'injeção', 'm'], ['antybiotyk', 'antibiótico', 'm'], ['lek', 'remédio', 'm'],
-    ['pogotowie', 'pronto-socorro, ambulância', 'n'], ['przychodnia', 'posto de saúde', 'f'], ['skierowanie', 'encaminhamento', 'n'], ['wizyta', 'consulta, visita', 'f'], ['operacja', 'cirurgia', 'f'], ['rehabilitacja', 'reabilitação', 'f'], ['ćwiczyć', 'fazer exercício, treinar'], ['wyzdrowieć', 'recuperar-se'],
+    ['pogotowie', 'ambulância / serviço de emergência médica', 'n'], ['przychodnia', 'posto de saúde', 'f'], ['skierowanie', 'encaminhamento', 'n'], ['wizyta', 'consulta, visita', 'f'], ['operacja', 'cirurgia', 'f'], ['rehabilitacja', 'reabilitação', 'f'], ['ćwiczyć', 'fazer exercício, treinar'], ['wyzdrowieć', 'recuperar-se'],
   ]},
 ], true);
 
@@ -144,7 +144,7 @@ COURSE.bank('b2', [
   { t: 'Tecnologia e inovação', pl: 'Technologia i innowacje', w: [
     ['sztuczna inteligencja', 'inteligência artificial', 'f'], ['algorytm', 'algoritmo', 'm'], ['dane', 'dados', 'pl'], ['baza danych', 'banco de dados', 'f'], ['oprogramowanie', 'software', 'n'], ['sprzęt', 'equipamento, hardware', 'm'], ['chmura', 'nuvem', 'f'], ['kopia zapasowa', 'backup', 'f'],
     ['cyberbezpieczeństwo', 'cibersegurança', 'n'], ['haker', 'hacker', 'm'], ['szyfrowanie', 'criptografia', 'n'], ['uwierzytelnianie', 'autenticação', 'n'], ['prywatność', 'privacidade', 'f'], ['wynalazek', 'invenção', 'm'], ['innowacja', 'inovação', 'f'], ['prototyp', 'protótipo', 'm'],
-    ['robot', 'robô', 'm'], ['automatyzacja', 'automação', 'f'], ['dron', 'drone', 'm'], ['czujnik', 'sensor', 'm'], ['bateria', 'bateria', 'f'], ['ładowarka', 'carregador', 'f'], ['światłowód', 'fibra óptica', 'm'], ['szerokopasmowy', 'banda larga'],
+    ['robot', 'robô', 'm'], ['automatyzacja', 'automação', 'f'], ['dron', 'drone', 'm'], ['czujnik', 'sensor', 'm'], ['bateria', 'bateria', 'f'], ['ładowarka', 'carregador', 'f'], ['światłowód', 'fibra óptica', 'm'], ['szerokopasmowy', 'de banda larga'],
   ]},
   { t: 'Psicologia e emoções (avançado)', pl: 'Psychologia i emocje', w: [
     ['stres', 'estresse', 'm'], ['lęk', 'ansiedade, medo', 'm'], ['złość', 'raiva', 'f'], ['wstyd', 'vergonha', 'm'], ['wina', 'culpa', 'f'], ['duma', 'orgulho', 'f'], ['zazdrość', 'ciúme, inveja', 'f'], ['zawiść', 'inveja', 'f'],
@@ -153,7 +153,7 @@ COURSE.bank('b2', [
   ]},
   { t: 'Natureza, clima extremo e energia', pl: 'Przyroda i energia', w: [
     ['klimat', 'clima', 'm'], ['zmiany klimatu', 'mudanças climáticas', 'pl'], ['efekt cieplarniany', 'efeito estufa', 'm'], ['emisja', 'emissão', 'f'], ['dwutlenek węgla', 'dióxido de carbono', 'm'], ['lodowiec', 'geleira', 'm'], ['poziom morza', 'nível do mar', 'm'], ['huragan', 'furacão', 'm'],
-    ['trzęsienie ziemi', 'terremoto', 'n'], ['wulkan', 'vulcano', 'm'], ['pożar lasu', 'incêndio florestal', 'm'], ['lawina', 'avalanche', 'f'], ['osuwisko', 'deslizamento', 'n'], ['elektrownia', 'usina elétrica', 'f'], ['węgiel', 'carvão', 'm'], ['gaz ziemny', 'gás natural', 'm'],
+    ['trzęsienie ziemi', 'terremoto', 'n'], ['wulkan', 'vulcão', 'm'], ['pożar lasu', 'incêndio florestal', 'm'], ['lawina', 'avalanche', 'f'], ['osuwisko', 'deslizamento', 'n'], ['elektrownia', 'usina elétrica', 'f'], ['węgiel', 'carvão', 'm'], ['gaz ziemny', 'gás natural', 'm'],
     ['ropa naftowa', 'petróleo', 'f'], ['energia jądrowa', 'energia nuclear', 'f'], ['energia wodna', 'energia hidrelétrica', 'f'], ['biomasa', 'biomassa', 'f'], ['różnorodność biologiczna', 'biodiversidade', 'f'], ['siedlisko', 'habitat', 'n'], ['gatunek inwazyjny', 'espécie invasora', 'm'], ['wylesianie', 'desmatamento', 'n'],
   ]},
 ], true);

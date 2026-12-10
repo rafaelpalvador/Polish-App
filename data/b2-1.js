@@ -55,7 +55,7 @@ COURSE.add('b2', {
       <table><tr><th>Pessoa</th><th>gdyby…</th><th>…resultado</th></tr>
       <tr><td>ja</td><td><b>Gdybym</b> miał czas,</td><td>poszedłbym na mszę.</td></tr>
       <tr><td>ty</td><td><b>Gdybyś</b> wiedział,</td><td>powiedziałbyś mi.</td></tr>
-      <tr><td>on / ona</td><td><b>Gdyby</b> nie padało,</td><td>wyszlibyśmy na spacer.</td></tr>
+      <tr><td>on / ona</td><td><b>Gdyby</b> nie padało,</td><td>wyszedłby / wyszłaby na spacer.</td></tr>
       <tr><td>my / wy / oni</td><td><b>Gdybyśmy</b> mieli dowody,</td><td>wygralibyśmy proces.</td></tr></table>
       <p>As terminações <b>-bym, -byś, -by, -byśmy, -byście, -by</b> se colam a <b>gdy</b> (gdybym, gdybyś…) e ao verbo do resultado (poszedłbym, powiedziałbyś…).</p>
       <p class="tip">Para algo real e provável use <b>jeśli</b> + futuro: <i>Jeśli będzie czas, pójdę.</i> Com <b>gdyby</b> a chance é remota ou já passou.</p>` },

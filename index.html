@@ -694,8 +694,10 @@ const store = {
   db: null, uid: null, data: blank(), essays: {},
   key: 'polski-progress-v1',
   async init() {
-    try { const raw = localStorage.getItem(this.key); if (raw) this.data = safeData(JSON.parse(raw)); } catch (e) {}
-    try { const ess = localStorage.getItem(this.key + '-essays'); if (ess) { const p = JSON.parse(ess); if (isObj(p)) this.essays = p; } } catch (e) {}
+    let raw = null, essRaw = null;
+    try { raw = localStorage.getItem(this.key); if (raw) this.data = safeData(JSON.parse(raw)); } catch (e) { if (raw) { try { localStorage.setItem(this.key + '-corrupt', raw); } catch (_) {} this._corrupt = true; } }
+    try { essRaw = localStorage.getItem(this.key + '-essays'); if (essRaw) { const p = JSON.parse(essRaw); if (isObj(p)) this.essays = p; } } catch (e) { if (essRaw) { try { localStorage.setItem(this.key + '-essays-corrupt', essRaw); } catch (_) {} this._corrupt = true; } }
+    if (this._corrupt) setTimeout(() => toast('O progresso salvo neste navegador estava corrompido. Guardei uma cópia de segurança; sincronize com o GitHub para tentar recuperar.'), 400);
     if (!window.claude?.use) return;
     try {
       const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
@@ -713,7 +715,7 @@ const store = {
   essayRef(id) { return this.ref().collection('essays').doc(id); },
   saving: Promise.resolve(), timer: null,
   save(now) {
-    try { localStorage.setItem(this.key, JSON.stringify(this.data)); } catch (e) {}
+    try { localStorage.setItem(this.key, JSON.stringify(this.data)); } catch (e) { if (!this._saveWarned) { this._saveWarned = true; setSync('Não consegui salvar o progresso neste navegador (armazenamento cheio?). O que você estudar pode se perder ao fechar.'); } }
     gsync.schedule();
     if (!this.db) return;
     clearTimeout(this.timer);
@@ -724,7 +726,7 @@ const store = {
   log(n = 1) { const d = today(); this.data.days[d] = (this.data.days[d] || 0) + n; },
   mark(id, step, val = true) { this.get(id)[step] = val; this.data.last = id; this.log(); this.save(); },
   box(key) { return this.data.known[key] || 0; },
-  setBox(key, v) { if (v <= 0) delete this.data.known[key]; else { this.data.known[key] = Math.min(5, v); srsSeed(key); } this.log(); this.save(); },
+  setBox(key, v) { if (v <= 0) { delete this.data.known[key]; if (this.data.srs) delete this.data.srs[key]; } else { this.data.known[key] = Math.min(5, v); srsSeed(key); } this.log(); this.save(); },
   async loadEssay(id) {
     if (this.essays[id]) return this.essays[id];
     let e = { attempts: [], draft: '' };
@@ -735,7 +737,7 @@ const store = {
   flushEssaysLocal() {
     clearTimeout(this.essayLocalTimer);
     this.essayLocalTimer = null;
-    try { localStorage.setItem(this.key + '-essays', JSON.stringify(this.essays)); } catch (e) {}
+    try { localStorage.setItem(this.key + '-essays', JSON.stringify(this.essays)); } catch (e) { if (!this._saveWarned) { this._saveWarned = true; setSync('Não consegui salvar o progresso neste navegador (armazenamento cheio?). O que você estudar pode se perder ao fechar.'); } }
   },
   saveEssay(id, now) {
     if (this.essays[id]) this.essays[id].dAt = new Date().toISOString();
@@ -762,7 +764,7 @@ function mergeProgress(a, b) {
     }
     for (const k of ['pratica', 'redacao']) {
       if (x[k] === undefined || y[k] === undefined) continue;
-      const vx = typeof x[k] === 'number' ? x[k] : (x[k] ? 10 : 0), vy = typeof y[k] === 'number' ? y[k] : (y[k] ? 10 : 0);
+      const vx = typeof x[k] === 'number' ? x[k] : (x[k] ? 100 : 0), vy = typeof y[k] === 'number' ? y[k] : (y[k] ? 100 : 0);
       m[k] = vx >= vy ? x[k] : y[k];
     }
     if (x.prat || y.prat) { m.prat = {}; for (const k of ['mc', 'fill', 'order']) { const v = Math.max((x.prat || {})[k] ?? -1, (y.prat || {})[k] ?? -1); if (v >= 0) m.prat[k] = v; } }
@@ -776,7 +778,7 @@ function mergeProgress(a, b) {
   for (const k of new Set([...Object.keys(a.days), ...Object.keys(b.days)])) out.days[k] = Math.max(a.days[k] || 0, b.days[k] || 0);
   out.rl = {}; for (const k of new Set([...Object.keys(a.rl || {}), ...Object.keys(b.rl || {})])) { const x = Array.isArray((a.rl || {})[k]) ? a.rl[k] : [0, 0], y = Array.isArray((b.rl || {})[k]) ? b.rl[k] : [0, 0]; out.rl[k] = [Math.max(Number(x[0]) || 0, Number(y[0]) || 0), Math.max(Number(x[1]) || 0, Number(y[1]) || 0)]; }
   out.stops = Object.assign({}, a.stops, b.stops);
-  for (const k of new Set([...Object.keys(a.srs), ...Object.keys(b.srs)])) { const x = a.srs[k], y = b.srs[k]; out.srs[k] = !x ? y : !y ? x : (x.d > y.d || (x.d === y.d && x.b >= y.b) ? x : y); }
+  for (const k of new Set([...Object.keys(a.srs), ...Object.keys(b.srs)])) { const x = a.srs[k], y = b.srs[k]; out.srs[k] = !x ? y : !y ? x : (x.b < y.b || (x.b === y.b && x.d <= y.d) ? x : y); }
   const ms = new Map(); for (const x of [...(a.mine || []), ...(b.mine || [])]) { const k = x.lvl + '|' + String(x.pl).toLowerCase(); if (!ms.has(k) || (x.at || '') > (ms.get(k).at || '')) ms.set(k, x); } out.mine = [...ms.values()].sort((p, q) => (p.at || '') < (q.at || '') ? 1 : -1);
   const seen = new Set(); out.grades = [...a.grades, ...b.grades].filter(g => { const k = g.id + g.at; if (seen.has(k)) return false; seen.add(k); return true; }).sort((p, q) => p.at < q.at ? -1 : 1);
   return out;
@@ -794,13 +796,15 @@ function mergeEssays(a, b) {
   }
   return out;
 }
+/* Sinal de timeout para fetch (15 s). Em navegadores muito antigos sem AbortSignal.timeout, devolve undefined e o fetch ignora. */
+const timeoutSignal = ms => (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(ms) : undefined;
 const gsync = {
   KEY_T: 'polski-gh-token', KEY_G: 'polski-gh-gist', DESC: 'Polski, powoli · sincronização (não apagar)', FILE: 'polski-progresso.json',
   token: '', gist: '', busy: false, pending: false, timer: null, last: '', status: '',
   load() { try { this.token = localStorage.getItem(this.KEY_T) || ''; this.gist = localStorage.getItem(this.KEY_G) || ''; } catch (e) {} },
   on() { return !!this.token; },
   async api(path, opt = {}) {
-    const r = await fetch('https://api.github.com' + path, Object.assign({}, opt, { headers: Object.assign({ Authorization: 'Bearer ' + this.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, opt.body ? { 'Content-Type': 'application/json' } : {}) }));
+    const r = await fetch('https://api.github.com' + path, Object.assign({ signal: timeoutSignal(15000) }, opt, { headers: Object.assign({ Authorization: 'Bearer ' + this.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, opt.body ? { 'Content-Type': 'application/json' } : {}) }));
     if (r.status === 401) throw new Error('token');
     if (!r.ok) throw new Error('http ' + r.status);
     return r.status === 204 ? null : r.json();
@@ -818,8 +822,8 @@ const gsync = {
   },
   async remote() {
     const g = await this.api('/gists/' + this.gist); const f = g.files && g.files[this.FILE]; if (!f) return null;
-    let txt = f.content; if (f.truncated && f.raw_url) txt = await (await fetch(f.raw_url)).text();
-    try { return JSON.parse(txt); } catch (e) { return null; }
+    let txt = f.content; if (f.truncated && f.raw_url) { const rr = await fetch(f.raw_url, { signal: timeoutSignal(15000) }); if (!rr.ok) throw new Error('remote-corrupt'); txt = await rr.text(); }
+    try { return JSON.parse(txt); } catch (e) { throw new Error('remote-corrupt'); }
   },
   setStatus(t) { this.status = t; setSync(t); const el = document.getElementById('gsstatus'); if (el) el.textContent = t; },
   async sync(quiet, hidden) {
@@ -829,7 +833,9 @@ const gsync = {
     try {
       await this.findOrCreate();
       const r = await this.remote();
-      if (r && r.data) {
+      if (r) {
+        if (r.v !== undefined && r.v !== 1) throw new Error('remote-version');
+        if (!r.data) throw new Error('remote-corrupt');
         const before = JSON.stringify([store.data, store.essays]);
         store.data = mergeProgress(store.data, r.data); store.essays = mergeEssays(store.essays, r.essays || {}); mineRegister();
         try { localStorage.setItem(store.key, JSON.stringify(store.data)); localStorage.setItem(store.key + '-essays', JSON.stringify(store.essays)); } catch (e) {}
@@ -842,7 +848,10 @@ const gsync = {
       this.last = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
       this.setStatus('Sincronizado com o GitHub às ' + this.last + '.');
     } catch (e) {
-      this.setStatus(e.message === 'token' ? 'Token do GitHub inválido ou sem permissão de gist.' : (navigator.onLine === false ? 'Sem internet: progresso salvo neste aparelho, sincroniza quando voltar.' : 'Não consegui sincronizar agora (' + e.message + ').'));
+      if (e.message === 'token') { this.token = ''; try { localStorage.removeItem(this.KEY_T); } catch (_) {} this.setStatus('Token do GitHub inválido ou sem permissão de gist. Cole um token novo para religar a sincronização.'); }
+      else if (e.message === 'remote-corrupt') this.setStatus('Não consegui ler o progresso na nuvem (arquivo corrompido?). Nada foi enviado — verifique o Gist antes de continuar.');
+      else if (e.message === 'remote-version') this.setStatus('O progresso na nuvem é de uma versão mais nova do app. Nada foi enviado.');
+      else this.setStatus(navigator.onLine === false ? 'Sem internet: progresso salvo neste aparelho, sincroniza quando voltar.' : 'Não consegui sincronizar agora (' + e.message + ').');
     } finally {
       this.busy = false;
       if (this.pending) { this.pending = false; this.sync(true); }
@@ -852,7 +861,9 @@ const gsync = {
     if (!this.on()) return;
     clearTimeout(this.timer);
     this.pending = false;
-    while (this.busy) await new Promise(r => setTimeout(r, 100));
+    let waited = 0;
+    while (this.busy && waited < 100) { await new Promise(r => setTimeout(r, 100)); waited++; }
+    if (this.busy) { this.setStatus('A sincronização está ocupada há muito tempo; tente de novo em instantes.'); return; }
     this.busy = true;
     try {
       await this.findOrCreate();
@@ -1033,7 +1044,6 @@ const audio = {
     const done = () => { if (alive() && onEnd) onEnd(); };
     const rate = typeof rateOverride === 'number' ? rateOverride : this.rate;
     text = speakable(text); if (!text) { done(); return; }
-    store.log(1);
     if (xv.engine() === 'builtin' || !xv.on()) {
       const f = xv.builtinFile(text);
       if (f && xv.engine() === 'builtin') { try { await xv.playSrc('audio/' + f, done, rate); return; } catch (e) { if (!alive()) return; } }
@@ -1117,7 +1127,7 @@ const bankWords = lvl => bankGroups(lvl).flatMap(g => g.w.map(w => ({ pl: w[0], 
 const wkey = (lvl, pl) => lvl + '|' + pl.toLowerCase();
 const levelVocab = lvl => { const m = new Map(); for (const c of level(lvl)) for (const w of allWords(c)) m.set(wkey(lvl, w.pl), w); for (const w of bankWords(lvl)) m.set(wkey(lvl, w.pl), w); return m; };
 const mastered = key => store.box(key) >= 2;
-const stepDone = (p, s) => s === 'pratica' ? (p.pratica || 0) >= 70 : s === 'redacao' ? (p.redacao === true || (typeof p.redacao === 'number' && p.redacao >= 5)) : !!p[s];
+const stepDone = (p, s) => s === 'pratica' ? (p.pratica === true || (p.pratica || 0) >= 70) : s === 'redacao' ? (p.redacao === true || (typeof p.redacao === 'number' && p.redacao >= 5)) : !!p[s];
 const chDone = id => STEPS.every(s => stepDone(store.get(id), s.id));
 const countDone = id => STEPS.filter(s => stepDone(store.get(id), s.id)).length;
 const stopsOf = lvl => COURSE.stopsBy[lvl] || [];
@@ -1686,7 +1696,7 @@ function practiceHTML(ch, id) {
   const p = store.get(id);
   if (!ui.ps) {
     return `<h3>Prática</h3><p class="lead">Uma sessão de cerca de 15 tarefas variadas com as palavras e frases deste capítulo: significado, escuta, pares, exemplos para completar, escrever, montar frases e ditado. Com 70% ou mais a etapa fica concluída.</p>
-      <div class="bar-actions"><button class="btn accent" type="button" data-act="psstart">${p.pratica ? 'Nova sessão' : 'Começar a sessão'} →</button>${p.pratica ? `<span class="wc">Melhor resultado: <b class="num">${p.pratica}%</b></span>` : ''}</div>
+      <div class="bar-actions"><button class="btn accent" type="button" data-act="psstart">${p.pratica ? 'Nova sessão' : 'Começar a sessão'} →</button>${typeof p.pratica === 'number' ? `<span class="wc">Melhor resultado: <b class="num">${p.pratica}%</b></span>` : ''}</div>
       ${!audio.can() ? '<p class="notice">Sem voz polonesa nesta tela, as tarefas de escuta e ditado ficam de fora. Veja "Ativar áudio" no topo.</p>' : ''}
       ${stepFooter(id, 'pratica', 'Conclua uma sessão com 70% ou mais.')}`;
   }
@@ -1744,7 +1754,7 @@ function psRecord(t, res, extra) {
 function psFinish(ch, id) {
   const S = ui.ps; if (!S.res.length) return;
   const pct = Math.round(S.res.filter(Boolean).length / S.res.length * 100), p = store.get(id);
-  p.pratica = Math.max(p.pratica || 0, pct);
+  if (p.pratica !== true) p.pratica = Math.max(p.pratica || 0, pct);
   (p.sessions = p.sessions || []).push(pct); if (p.sessions.length > 20) p.sessions = p.sessions.slice(-20);
   store.data.last = id; store.log(3); store.save();
 }
@@ -1895,8 +1905,10 @@ async function doCorrect(ch, id) {
   if (n < Math.min(8, ch.write.min)) { toast('Escreva um pouco mais antes de corrigir.'); return; }
   const sample = await getSample(); if (!sample) return;
   correcting = true;
-  const btn = document.getElementById('correctBtn'); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Corrigindo…';
-  const out = document.getElementById('result'); out.innerHTML = '';
+  const btn = document.getElementById('correctBtn'); const out = document.getElementById('result');
+  if (!btn || !out) { correcting = false; return; }
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Corrigindo…';
+  out.innerHTML = '';
   const stillHere = () => view.name === 'ch' && chId(view.lvl, view.n) === id && view.tab === 'redacao';
   try {
     const prompt = correctionPrompt(ch, text);
@@ -1911,7 +1923,7 @@ async function doCorrect(ch, id) {
     e.draft = text;
     store.saveEssay(id, true);
     const nota = Number(r.nota); const p = store.get(id);
-    p.redacao = Math.max(typeof p.redacao === 'number' ? p.redacao : 0, isNaN(nota) ? 0 : nota);
+    if (p.redacao !== true) p.redacao = Math.max(typeof p.redacao === 'number' ? p.redacao : 0, isNaN(nota) ? 0 : nota);
     if (!isNaN(nota)) { store.data.grades.push({ id, n: nota, at, w: n }); if (store.data.grades.length > 200) store.data.grades = store.data.grades.slice(-200); }
     store.data.last = id; store.log(2); store.save(true);
     if (stillHere()) {
@@ -2280,7 +2292,12 @@ document.addEventListener('click', async e => {
     }
     case 'psmatch': {
       const S = ui.ps, t = S.tasks[S.i]; if (S.state) break;
-      if (matchTap(t.m, b.dataset.side, +b.dataset.i, t.words)) { S.state = { res: t.m.miss <= 1 ? 'right' : 'wrong', miss: t.m.miss }; S.res[S.i] = t.m.miss <= 1; }
+      if (matchTap(t.m, b.dataset.side, +b.dataset.i, t.words)) {
+        const ok = t.m.miss <= 1;
+        S.state = { res: ok ? 'right' : 'wrong', miss: t.m.miss }; S.res[S.i] = ok;
+        for (const w of t.words) { const k = wkey(view.lvl, w.pl); if (ok) store.data.known[k] = Math.min(5, store.box(k) + 1); else if (store.box(k) > 1) store.data.known[k] = 1; srsSeed(k); }
+        store.log(); store.save();
+      }
       render(); break;
     }
     case 'pstok': { const t = ui.ps.tasks[ui.ps.i]; t.built.push(t.pool.splice(+b.dataset.j, 1)[0]); render(); break; }
@@ -2535,14 +2552,14 @@ const gem = {
   model() { try { return localStorage.getItem(this.MKEY) || 'gemini-flash-latest'; } catch (e) { return 'gemini-flash-latest'; } },
   setKey(k) { this._models = null; xv.failed = false; try { k ? localStorage.setItem(this.KEY, k) : localStorage.removeItem(this.KEY); } catch (e) {} },
   async call(model, body) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': this.key() }, body: JSON.stringify(body) });
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': this.key() }, body: JSON.stringify(body), signal: timeoutSignal(15000) });
     if (!r.ok) { const t = await r.text(); const e = new Error(t.slice(0, 400)); e.status = r.status; throw e; }
     return r.json();
   },
   async models() {
     if (this._models && this._models.length) return this._models;
     try {
-      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': this.key() } });
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': this.key() }, signal: timeoutSignal(15000) });
       if (!r.ok) return [];
       const j = await r.json();
       const ms = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /flash/.test(m.name) && !/image|tts|audio|live|exp/.test(m.name)).map(m => m.name.replace('models/', ''));

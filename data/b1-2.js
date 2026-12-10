@@ -61,7 +61,7 @@ COURSE.add('b1', {
       <p><b>pergunta:</b> <i>Czy może pan otworzyć bagażnik?</i></p>` },
   ],
   checks: [
-    ['(para um amigo) ___ w lewo na światłach! (skręcić)', ['Skręć', 'Skręcić', 'Skręca'], 0, 'skręci → skręć.'],
+    ['(para um amigo) ___ w lewo na światłach! (skręcić)', ['Skręć', 'Skręcić', 'Skręca'], 0, 'skręcić → skręć.'],
     ['(para um grupo) ___ pasy! (zapiąć)', ['Zapnij', 'Zapnijcie', 'Zapiąć'], 1, 'Para várias pessoas: -cie.'],
     ['Nie ___ tak szybko!', ['jedź', 'pojedź', 'jechać'], 0, 'Proibição: nie + imperfectivo.'],
     ['Nie zamykaj ___. (okno)', ['okno', 'okna', 'oknem'], 1, 'Comando negativo → genitivo.'],

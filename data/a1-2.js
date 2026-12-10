@@ -431,7 +431,7 @@ COURSE.add('a1', {
   dialogue: { t: 'Perdido em Cracóvia', l: [
     ['Lucas', 'Przepraszam, czy jest tu gdzieś apteka?', 'Com licença, tem alguma farmácia por aqui?'],
     ['Pan', 'Niestety nie wiem. Nie jestem stąd.', 'Infelizmente não sei. Não sou daqui.'],
-    ['Lucas', 'Przepraszam pani, gdzie jest apteka?', 'Com licença, senhora, onde fica a farmácia?'],
+    ['Lucas', 'Przepraszam, pani, gdzie jest apteka?', 'Com licença, senhora, onde fica a farmácia?'],
     ['Pani', 'Apteka? To niedaleko. Proszę iść prosto, potem skręcić w prawo.', 'A farmácia? Não é longe. Siga em frente, depois vire à direita.'],
     ['Lucas', 'W prawo… i potem?', 'À direita… e depois?'],
     ['Pani', 'Apteka jest po lewej, obok banku.', 'A farmácia fica do lado esquerdo, ao lado do banco.'],
